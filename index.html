@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>TripVault — by NXTTRA Creation</title>
+
+  <!-- Inline Web App Manifest for Android Installability -->
+  <link id="pwa-manifest" rel="manifest" href="" />
+
+  <!-- Google Fonts: Inter + Noto Sans Tamil -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Tamil', 'system-ui', 'sans-serif'],
+            tamil: ['Noto Sans Tamil', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            platinum: {
+              50: '#F8FAFC',
+              100: '#F1F5F9',
+              200: '#E2E8F0',
+              300: '#CBD5E1',
+              400: '#94A3B8',
+              500: '#64748B',
+              600: '#475569',
+              700: '#334155',
+              800: '#1E293B',
+              900: '#0F172A',
+            },
+            paid: { bg: '#ECFDF5', text: '#059669', border: '#A7F3D0' },
+            partial: { bg: '#FFFBEB', text: '#D97706', border: '#FDE68A' },
+            unpaid: { bg: '#FEF2F2', text: '#DC2626', border: '#FECACA' },
+          },
+          boxShadow: {
+            soft: '0 2px 10px -2px rgba(15, 23, 42, 0.06), 0 1px 3px -1px rgba(15, 23, 42, 0.04)',
+            card: '0 4px 16px -4px rgba(15, 23, 42, 0.07), 0 2px 6px -2px rgba(15, 23, 42, 0.04)',
+            sheet: '0 -8px 32px rgba(15, 23, 42, 0.14)',
+            nav: '0 -4px 18px rgba(15, 23, 42, 0.06)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #F3F4F6;
+      font-family: 'Inter', 'Noto Sans Tamil', system-ui, sans-serif;
+      color: #111214;
+      overflow-x: hidden;
+      height: 100%;
+    }
+
+    /* Strictly mobile portrait container (max 480px centered on larger screens) */
+    #app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      background: #FFFFFF;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(17, 18, 20, 0.06);
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #E4E4E7; border-radius: 99px; }
+
+    /* Premium soft card shadow from reference */
+    .member-row-card {
+      background: #FFFFFF;
+      border-radius: 18px;
+      box-shadow: 0 6px 20px rgba(17, 18, 20, 0.04);
+      border: 1px solid #F4F4F5;
+    }
+
+    /* Bottom sheet animation */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet {
+      animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-fade {
+      animation: fadeIn 0.18s ease-out forwards;
+    }
+
+    /* Premium Splash Screen Animations */
+    @keyframes splashLogoIn {
+      0% { transform: scale(0.78) translateY(16px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    @keyframes splashBarFill {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+    @keyframes splashOut {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.04); pointer-events: none; }
+    }
+    .splash-logo { animation: splashLogoIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .splash-bar { animation: splashBarFill 1.55s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    .splash-exit { animation: splashOut 0.45s cubic-bezier(0.4, 0, 1, 1) forwards; }
+
+    /* Luxury periodic button shine sweep */
+    @keyframes luxuryShine {
+      0%, 72% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+      78% { opacity: 0.75; }
+      100% { transform: translateX(260%) skewX(-22deg); opacity: 0; }
+    }
+    .luxury-btn {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #111214 0%, #27272A 55%, #111214 100%);
+      box-shadow: 0 10px 24px rgba(17, 18, 20, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .luxury-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 48%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 247, 194, 0.45), rgba(255, 255, 255, 0.65), transparent);
+      animation: luxuryShine 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* Safe area bottom padding for Android gesture bar */
+    .pb-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    /* Print / PDF Styles */
+    #print-area { display: none; }
+    @media print {
+      body { background: #FFFFFF !important; }
+      #app-shell, .no-print { display: none !important; }
+      #print-area {
+        display: block !important;
+        padding: 16px;
+        font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+        color: #0F172A;
+      }
+      @page { size: portrait; margin: 10mm; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Premium Opening Splash Screen (Warm Cream -> Butter Yellow) -->
+  <div id="splash-screen" class="fixed inset-0 z-[100] flex items-center justify-center" style="background: linear-gradient(135deg, #EAE6DF 0%, #F2ECDA 52%, #F6EBC4 100%);">
+    <div class="w-full max-w-[480px] h-full flex flex-col items-center justify-center px-8 text-center relative overflow-hidden">
+      <div class="absolute w-72 h-72 rounded-full bg-[#FFF7C2]/80 blur-3xl top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+
+      <div class="splash-logo relative z-10 flex flex-col items-center">
+        <div class="w-20 h-20 rounded-[26px] bg-gradient-to-br from-[#A3E635] to-[#65A30D] text-[#0F1012] flex items-center justify-center shadow-[0_14px_34px_rgba(101,163,13,0.28)] border border-white/70 mb-6">
+          <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 00-2.25-2.25H15a3 3 0 11-6 0H5.25A2.25 2.25 0 003 12m18 0v6a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 9m18 0V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v3"/>
+          </svg>
+        </div>
+        <h1 class="text-[34px] font-extrabold tracking-tight text-[#111214] leading-none">TripVault</h1>
+        <p class="mt-2.5 text-[11px] font-semibold tracking-[0.26em] uppercase text-zinc-600">
+          by <span class="text-[#111214] font-extrabold bg-[#FFF7C2] px-2 py-0.5 rounded-md border border-black/5">NXTTRA Creation</span>
+        </p>
+
+        <div class="w-36 h-[3px] rounded-full bg-black/10 overflow-hidden mt-8">
+          <div class="splash-bar h-full bg-[#111214] rounded-full"></div>
+        </div>
+      </div>
+
+      <div class="absolute bottom-8 px-5 py-2 rounded-full bg-[#111214] text-[#FFF7C2] border border-[#FFF7C2]/40 shadow-[0_10px_28px_rgba(17,18,20,0.22)]">
+        <span class="text-[11px] font-extrabold tracking-[0.28em] uppercase">BY NXTTRA CREATION</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile App Shell -->
+  <div id="app-shell">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-4 pt-4 pb-3 border-b border-zinc-100">
+      <div class="flex items-center justify-between gap-2">
+        <button id="header-trip-btn" onclick="openTripSettings()" class="text-left flex-1 min-w-0 active:opacity-70 transition">
+          <div class="flex items-center gap-1.5">
+            <h1 id="header-trip-name" class="text-[18px] font-bold text-[#111214] truncate leading-tight">TripVault</h1>
+            <svg class="w-3.5 h-3.5 text-zinc-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/>
+            </svg>
+          </div>
+          <p id="header-trip-date" class="text-[11px] text-zinc-500 font-medium mt-0.5 flex items-center gap-1">
+            <span>26 Dec 2026</span>
+            <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#A3E635] ml-1"></span>
+            <span id="save-status" class="text-[10px] text-zinc-500 font-semibold">TripVault</span>
+          </p>
+        </button>
+
+        <button onclick="openAddMemberModal()" class="shrink-0 h-10 px-4 rounded-full bg-[#111214] text-white text-[13px] font-semibold flex items-center gap-1.5 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+          </svg>
+          <span>Add</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main id="main-content" class="flex-1 overflow-y-auto px-4 pt-4 pb-28">
+
+      <!-- ==================== TAB 1: HOME ==================== -->
+      <section id="tab-home" class="space-y-2.5">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-[#FCEAE1] rounded-[20px] px-3.5 py-2.5 flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-600">Members</p>
+              <p id="dash-members" class="text-[20px] font-extrabold text-[#111214] tabular-nums leading-tight mt-0.5">0</p>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-white/75 text-[#111214] flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="bg-[#0F1012] text-white rounded-[20px] px-3.5 py-2.5 flex items-center justify-between">
+            <div class="min-w-0">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Total Collected</p>
+              <p id="dash-collected" class="text-[20px] font-extrabold text-[#A3E635] tabular-nums leading-tight mt-0.5 truncate">₹0</p>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-[#A3E635] text-[#111214] flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <span id="dash-pending-mini" class="hidden"></span>
+        <span id="dash-total" class="hidden"></span>
+        <span id="dash-progress-mini" class="hidden"></span>
+        <span id="dash-pending" class="hidden"></span>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openAddMemberModal()" class="flex-1 h-10 rounded-full bg-[#111214] text-white text-[12px] font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+            </svg>
+            Add Member
+          </button>
+          <button onclick="switchTab('export'); generatePngReport();" class="flex-1 h-10 rounded-full bg-[#FFF7C2] text-[#111214] text-[12px] font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+            </svg>
+            Export Image
+          </button>
+        </div>
+
+        <!-- Freeze-Header Excel-Style Table (S.NO | NAME | PAID | PENDING) -->
+        <div class="pt-0.5">
+          <div class="flex items-center justify-between mb-1.5 px-1">
+            <h2 class="text-[13px] font-bold text-[#111214]">Members</h2>
+            <button onclick="switchTab('members')" class="text-[11px] font-semibold text-zinc-500 active:opacity-70">View All (<span id="home-total-rows">0</span>)</button>
+          </div>
+          <div class="border border-zinc-200 rounded-2xl overflow-hidden bg-white shadow-soft">
+            <div class="max-h-[54dvh] overflow-y-auto">
+              <table class="w-full border-collapse text-left">
+                <thead class="sticky top-0 z-10 bg-[#111214] text-white text-[11px] font-bold tracking-wider">
+                  <tr>
+                    <th class="py-2.5 px-2.5 w-14">S.NO</th>
+                    <th class="py-2.5 px-2.5">NAME</th>
+                    <th class="py-2.5 px-2.5 text-right w-24">PAID</th>
+                    <th class="py-2.5 px-2.5 text-right w-24">PENDING</th>
+                  </tr>
+                </thead>
+                <tbody id="home-member-list" class="divide-y divide-zinc-100 text-[13px] tabular-nums"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: MEMBERS ==================== -->
+      <section id="tab-members" class="hidden space-y-3">
+        <div class="bg-zinc-50 rounded-[20px] p-2.5 space-y-2">
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+              </svg>
+              <input id="members-search" type="text" placeholder="Search Tamil or English..."
+                oninput="handleMembersSearch(this.value)"
+                class="w-full h-11 pl-9 pr-8 rounded-full bg-white border border-zinc-200 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#111214]/15" />
+              <button id="search-clear-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 p-1">✕</button>
+            </div>
+            <button id="search-tamil-toggle" onclick="toggleSearchTamil()"
+              class="h-11 px-3.5 rounded-full border border-zinc-200 bg-white text-[12px] font-bold text-[#111214] shrink-0 active:scale-95 transition">
+              EN
+            </button>
+          </div>
+          <div id="search-tamil-preview" class="hidden px-3 py-1.5 text-[12px] text-[#111214] bg-[#FFF7C2] rounded-xl font-tamil"></div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <button data-filter="ALL" onclick="setMemberFilter('ALL')" class="filter-pill px-3.5 py-1.5 rounded-full text-[12px] font-semibold bg-[#111214] text-white shrink-0">All</button>
+            <button data-filter="PAID" onclick="setMemberFilter('PAID')" class="filter-pill px-3.5 py-1.5 rounded-full text-[12px] font-semibold bg-white text-zinc-600 shrink-0">Paid</button>
+            <button data-filter="PARTIAL" onclick="setMemberFilter('PARTIAL')" class="filter-pill px-3.5 py-1.5 rounded-full text-[12px] font-semibold bg-white text-zinc-600 shrink-0">Partial</button>
+            <button data-filter="UNPAID" onclick="setMemberFilter('UNPAID')" class="filter-pill px-3.5 py-1.5 rounded-full text-[12px] font-semibold bg-white text-zinc-600 shrink-0">Unpaid</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between px-1 text-[11px] text-zinc-500">
+          <span>Tap any member to edit or delete</span>
+          <span id="members-count-badge" class="font-semibold text-[#111214]">0 members</span>
+        </div>
+
+        <div id="members-full-list" class="space-y-2.5"></div>
+
+        <button onclick="openAddMemberModal()" class="w-full h-12 rounded-full bg-[#111214] text-white text-[14px] font-bold flex items-center justify-center gap-2 active:scale-[0.98] transition mt-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+          </svg>
+          Add Member
+        </button>
+      </section>
+
+      <!-- ==================== TAB 3: COLLECTION ==================== -->
+      <section id="tab-collection" class="hidden space-y-3">
+        <div class="bg-[#FFF7C2] rounded-[24px] p-4">
+          <h2 class="text-[15px] font-bold text-[#111214]">Quick Payment Entry</h2>
+          <p class="text-[12px] text-zinc-700 mt-0.5">Tap any member below to record an advance or additional payment.</p>
+          <div class="relative mt-3">
+            <svg class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/>
+            </svg>
+            <input id="collection-search" type="text" placeholder="Find member to collect payment..."
+              oninput="renderCollectionTab()"
+              class="w-full h-11 pl-9 pr-3 rounded-full bg-white text-[14px] focus:outline-none focus:ring-2 focus:ring-[#111214]/15" />
+          </div>
+        </div>
+
+        <div id="collection-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ==================== TAB 4: EXPORT ==================== -->
+      <section id="tab-export" class="hidden space-y-3.5">
+        <div class="bg-[#0F1012] text-white rounded-[24px] p-5">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#A3E635] text-[#111214] text-[10px] font-extrabold uppercase tracking-wider mb-2">High Resolution PNG</span>
+          <h2 class="text-[19px] font-bold leading-tight">Export Collection Image</h2>
+          <p class="text-[12px] text-zinc-400 mt-1">Crisp PNG report with Tamil script, <span class="text-emerald-400 font-semibold">Green Paid</span> &amp; <span class="text-red-400 font-semibold">Red Remaining</span> values, and WhatsApp share.</p>
+
+          <button onclick="generatePngReport()" class="mt-4 w-full h-12 rounded-full bg-white text-[#111214] text-[14px] font-extrabold tracking-wide flex items-center justify-center gap-2 active:scale-[0.98] transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+            </svg>
+            EXPORT AS IMAGE
+          </button>
+        </div>
+
+        <button onclick="exportPDF()" class="w-full bg-[#FFF7C2] rounded-[22px] p-4 flex items-center justify-between text-left active:scale-[0.98] transition">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-white/85 text-[#111214] flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+              </svg>
+            </div>
+            <div>
+              <p class="text-[13px] font-bold text-[#111214]">Print / Save PDF Report</p>
+              <p class="text-[11px] text-zinc-600 mt-0.5">Clean A4 printable summary</p>
+            </div>
+          </div>
+          <svg class="w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+          </svg>
+        </button>
+
+        <div class="member-row-card p-4 space-y-2.5">
+          <h3 class="text-[13px] font-bold text-[#111214]">Offline Backup & Restore</h3>
+          <p class="text-[11px] text-zinc-500 leading-relaxed">Saved automatically on your phone (IndexedDB). Export a JSON backup anytime.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="downloadJsonBackup()" class="h-11 rounded-full bg-[#F4F4F5] text-[#111214] text-[12px] font-semibold flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
+              Backup JSON
+            </button>
+            <label class="h-11 rounded-full bg-[#F4F4F5] text-[#111214] text-[12px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition">
+              Restore JSON
+              <input id="json-restore-input" type="file" accept=".json,application/json" onchange="restoreJsonBackup(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="member-row-card p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[13px] font-bold text-[#111214]">Trip Settings</h3>
+            <button onclick="openTripSettings()" class="text-[12px] font-semibold text-[#111214] underline">Edit Details</button>
+          </div>
+          <div class="text-[12px] text-zinc-600 bg-zinc-50 rounded-2xl p-3">
+            <p class="font-bold text-[#111214]" id="settings-summary-name">TripVault</p>
+            <p class="text-zinc-500 mt-0.5" id="settings-summary-date">26 Dec 2026</p>
+          </div>
+          <button onclick="confirmClearAll()" class="w-full h-11 rounded-full border border-red-200 bg-red-50 text-red-600 text-[12px] font-bold active:scale-[0.98] transition">
+            Clear All Members
+          </button>
+        </div>
+
+        <p class="text-center text-[11px] text-zinc-400 font-medium pt-1 pb-2">
+          TripVault • Created by <span class="font-bold text-[#111214]">NXTTRA Creation</span>
+        </p>
+      </section>
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-white/95 backdrop-blur-md border-t border-zinc-100 shadow-nav pb-safe">
+      <div class="grid grid-cols-4 h-[72px] items-center px-2">
+        <button data-tab="home" onclick="switchTab('home')" class="nav-btn flex items-center justify-center">
+          <span class="nav-circle w-11 h-11 rounded-full bg-[#111214] text-white flex items-center justify-center transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
+            </svg>
+          </span>
+        </button>
+
+        <button data-tab="members" onclick="switchTab('members')" class="nav-btn flex items-center justify-center">
+          <span class="nav-circle w-11 h-11 rounded-full bg-transparent text-[#A1A1AA] flex items-center justify-center transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
+            </svg>
+          </span>
+        </button>
+
+        <button data-tab="collection" onclick="switchTab('collection')" class="nav-btn flex items-center justify-center">
+          <span class="nav-circle w-11 h-11 rounded-full bg-transparent text-[#A1A1AA] flex items-center justify-center transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z"/>
+            </svg>
+          </span>
+        </button>
+
+        <button data-tab="export" onclick="switchTab('export')" class="nav-btn flex items-center justify-center">
+          <span class="nav-circle w-11 h-11 rounded-full bg-transparent text-[#A1A1AA] flex items-center justify-center transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT MEMBER ==================== -->
+  <div id="member-modal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-platinum-900/50 backdrop-blur-[2px] animate-fade">
+    <div class="w-full max-w-[480px] rounded-t-3xl p-5 shadow-sheet animate-sheet max-h-[92dvh] overflow-y-auto border-t border-white/70" style="background: linear-gradient(135deg, #EAE6DF 0%, #F2ECDA 52%, #F6EBC4 100%);">
+      <div class="w-10 h-1 bg-black/20 rounded-full mx-auto mb-3"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="member-modal-title" class="text-[17px] font-bold text-[#111214]">Add Member</h3>
+        <button onclick="closeMemberModal()" class="w-8 h-8 rounded-full bg-white/70 border border-black/10 text-[#111214] flex items-center justify-center font-bold active:scale-95 transition">✕</button>
+      </div>
+
+      <div class="space-y-3.5">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-[12px] font-semibold text-[#111214]">Member Name</label>
+            <button type="button" id="modal-tamil-toggle" onclick="toggleModalTamil()"
+              class="luxury-btn px-3 py-1 rounded-lg text-[11px] font-bold text-[#FFF7C2] border border-black/10 active:scale-95 transition">
+              தமிழ்: ON
+            </button>
+          </div>
+          <input id="modal-name-input" type="text" placeholder="Type e.g. Murugan or முருகன்"
+            oninput="handleModalNameInput(this.value)"
+            class="w-full h-12 px-3.5 rounded-xl bg-white/75 border border-black/10 text-[15px] font-medium text-[#111214] placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#111214]/20 focus:bg-white/95 transition" />
+          <div id="modal-tamil-preview-wrap" class="hidden mt-2 flex items-center justify-between gap-2 bg-white/80 border border-black/10 rounded-xl px-3 py-2">
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold uppercase text-zinc-600 block">Tamil Preview</span>
+              <span id="modal-tamil-preview" class="text-[16px] font-bold text-[#111214] font-tamil"></span>
+            </div>
+            <button type="button" onclick="applyTamilPreview()" class="luxury-btn shrink-0 px-3 py-1.5 rounded-lg text-[#FFF7C2] text-[12px] font-semibold active:scale-95">Use Tamil</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[12px] font-semibold text-[#111214] block mb-1.5">Trip Amount (₹)</label>
+            <input id="modal-trip-amount" type="number" inputmode="numeric" min="0" placeholder="0"
+              oninput="updateModalLiveBalance()"
+              class="w-full h-12 px-3.5 rounded-xl bg-white/75 border border-black/10 text-[16px] font-bold text-[#111214] placeholder:text-zinc-500 tabular-nums focus:outline-none focus:ring-2 focus:ring-[#111214]/20 focus:bg-white/95 transition" />
+            <p class="text-[10px] text-zinc-600 mt-1">₹0 allowed for babies</p>
+          </div>
+          <div>
+            <label class="text-[12px] font-semibold text-[#111214] block mb-1.5">Amount Received (₹)</label>
+            <input id="modal-amount-paid" type="number" inputmode="numeric" min="0" placeholder="0"
+              oninput="updateModalLiveBalance()"
+              class="w-full h-12 px-3.5 rounded-xl bg-white/75 border border-black/10 text-[16px] font-bold text-[#111214] placeholder:text-zinc-500 tabular-nums focus:outline-none focus:ring-2 focus:ring-[#111214]/20 focus:bg-white/95 transition" />
+            <div class="flex items-center justify-between mt-1">
+              <p class="text-[10px] text-zinc-600">Advance or full</p>
+              <button type="button" onclick="setModalFullPaid()" class="luxury-btn text-[10px] font-bold text-[#A3E635] border border-black/15 px-2.5 py-0.5 rounded-md active:scale-95">Full Paid</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="modal-balance-box" class="bg-emerald-50/90 rounded-2xl p-3.5 border border-emerald-300 flex items-center justify-between transition-colors">
+          <div>
+            <span class="text-[11px] font-semibold text-zinc-600 uppercase tracking-wide">Remaining Balance</span>
+            <p id="modal-live-remaining" class="text-[22px] font-extrabold text-emerald-600 tabular-nums">₹0</p>
+          </div>
+          <span id="modal-live-status" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-paid-bg text-paid-text border border-paid-border">PAID</span>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button id="modal-delete-btn" type="button" onclick="confirmDeleteCurrentMember()" class="hidden h-12 px-4 rounded-xl bg-red-50/90 border border-red-300 text-red-600 font-semibold text-[13px] active:scale-95">
+            Delete
+          </button>
+          <button type="button" onclick="saveMemberFromModal()" class="luxury-btn flex-1 h-12 rounded-xl text-white text-[14px] font-bold active:scale-[0.98] transition">
+            Save Member
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: QUICK PAYMENT ==================== -->
+  <div id="payment-modal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-platinum-900/50 backdrop-blur-[2px] animate-fade">
+    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-5 shadow-sheet animate-sheet max-h-[92dvh] overflow-y-auto">
+      <div class="w-10 h-1 bg-platinum-200 rounded-full mx-auto mb-3"></div>
+      <div class="flex items-center justify-between mb-3">
+        <div class="min-w-0 pr-2">
+          <h3 id="pay-modal-name" class="text-[17px] font-bold text-platinum-900 truncate">Member Name</h3>
+          <p id="pay-modal-summary" class="text-[12px] text-platinum-500 mt-0.5 tabular-nums">Trip ₹0 · Paid ₹0 · Left ₹0</p>
+        </div>
+        <button onclick="closePaymentModal()" class="w-8 h-8 rounded-full bg-platinum-100 text-platinum-600 flex items-center justify-center font-bold shrink-0">✕</button>
+      </div>
+
+      <div class="bg-platinum-50 rounded-2xl p-3.5 border border-platinum-200 space-y-2.5">
+        <label class="text-[12px] font-bold text-platinum-700 block">Record Advance / Additional Payment</label>
+        <div class="flex items-center gap-2">
+          <input id="pay-add-amount" type="number" inputmode="numeric" min="0" placeholder="Enter amount ₹"
+            class="flex-1 h-12 px-3.5 rounded-xl bg-white border border-platinum-200 text-[16px] font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-500/25" />
+          <button onclick="recordAdditionalPayment()" class="h-12 px-5 rounded-xl bg-emerald-600 text-white text-[14px] font-bold active:scale-95 transition">
+            + Add
+          </button>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button onclick="setQuickPay(500)" class="px-3 py-1.5 rounded-lg bg-white border border-platinum-200 text-[12px] font-semibold text-platinum-700 active:scale-95">+₹500</button>
+          <button onclick="setQuickPay(1000)" class="px-3 py-1.5 rounded-lg bg-white border border-platinum-200 text-[12px] font-semibold text-platinum-700 active:scale-95">+₹1,000</button>
+          <button onclick="setQuickPay(2000)" class="px-3 py-1.5 rounded-lg bg-white border border-platinum-200 text-[12px] font-semibold text-platinum-700 active:scale-95">+₹2,000</button>
+          <button onclick="setQuickPayFull()" class="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[12px] font-bold text-emerald-700 active:scale-95">Full Balance</button>
+        </div>
+      </div>
+
+      <div class="mt-3.5 pt-3.5 border-t border-platinum-100">
+        <label class="text-[11px] font-semibold text-platinum-500 block mb-1">Or Directly Edit Total Paid Amount (₹)</label>
+        <div class="flex items-center gap-2">
+          <input id="pay-direct-total" type="number" inputmode="numeric" min="0"
+            class="flex-1 h-10 px-3 rounded-xl bg-platinum-50 border border-platinum-200 text-[14px] font-bold tabular-nums" />
+          <button onclick="updateDirectTotalPaid()" class="h-10 px-4 rounded-xl bg-platinum-800 text-white text-[12px] font-semibold active:scale-95">Update</button>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <h4 class="text-[12px] font-bold text-platinum-700 mb-2">Payment History</h4>
+        <div id="pay-history-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TRIP SETTINGS ==================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-platinum-900/50 backdrop-blur-[2px] animate-fade">
+    <div class="w-full max-w-[480px] bg-white rounded-t-3xl p-5 shadow-sheet animate-sheet">
+      <div class="w-10 h-1 bg-platinum-200 rounded-full mx-auto mb-3"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-[17px] font-bold text-platinum-900">Trip Details</h3>
+        <button onclick="closeTripSettings()" class="w-8 h-8 rounded-full bg-platinum-100 text-platinum-600 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-[12px] font-semibold text-platinum-700 block mb-1">Trip Name</label>
+          <input id="trip-name-input" type="text" placeholder="TripVault"
+            class="w-full h-12 px-3.5 rounded-xl bg-platinum-50 border border-platinum-200 text-[15px] font-medium focus:outline-none focus:ring-2 focus:ring-platinum-900/15" />
+        </div>
+        <div>
+          <label class="text-[12px] font-semibold text-platinum-700 block mb-1">Trip Date</label>
+          <input id="trip-date-input" type="text" placeholder="e.g. 26 Dec 2026"
+            class="w-full h-12 px-3.5 rounded-xl bg-platinum-50 border border-platinum-200 text-[15px] font-medium focus:outline-none focus:ring-2 focus:ring-platinum-900/15" />
+        </div>
+        <button onclick="saveTripSettings()" class="w-full h-12 rounded-xl bg-platinum-900 text-white text-[14px] font-bold active:scale-[0.98] transition mt-2">
+          Save Trip Info
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PNG IMAGE PREVIEW ==================== -->
+  <div id="preview-modal" class="hidden fixed inset-0 z-50 flex flex-col bg-platinum-900/95 text-white animate-fade">
+    <div class="max-w-[480px] w-full mx-auto flex flex-col h-full">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
+        <div>
+          <h3 class="text-[15px] font-bold">Report Image Preview</h3>
+          <p id="preview-page-info" class="text-[11px] text-platinum-300">Page 1 of 1</p>
+        </div>
+        <button onclick="closePreviewModal()" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div id="preview-images-container" class="flex-1 overflow-y-auto p-3 space-y-4"></div>
+
+      <div class="p-3 bg-platinum-900 border-t border-white/10 pb-safe grid grid-cols-2 gap-2.5">
+        <button onclick="downloadAllPngs()" class="h-12 rounded-xl bg-white text-platinum-900 text-[13px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+          </svg>
+          Download PNG
+        </button>
+        <button onclick="sharePngWhatsApp()" class="h-12 rounded-xl bg-emerald-500 text-white text-[13px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/>
+          </svg>
+          WhatsApp Share
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMATION ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-platinum-900/60 p-4 animate-fade">
+    <div class="w-full max-w-[340px] bg-white rounded-2xl p-5 shadow-card text-center">
+      <h4 id="confirm-title" class="text-[16px] font-bold text-platinum-900">Confirm Action</h4>
+      <p id="confirm-message" class="text-[13px] text-platinum-500 mt-1.5 leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-2.5 mt-4">
+        <button onclick="closeConfirmModal()" class="h-11 rounded-xl bg-platinum-100 text-platinum-700 text-[13px] font-semibold">Cancel</button>
+        <button id="confirm-yes-btn" class="h-11 rounded-xl bg-red-600 text-white text-[13px] font-bold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-xl bg-platinum-900 text-white text-[12px] font-semibold shadow-card whitespace-nowrap animate-fade"></div>
+
+  <!-- Hidden Print Area for PDF Export -->
+  <div id="print-area"></div>
+
+  <script>
+    const AVATAR_COLORS = [
+      { bg: '#FCEAE1', text: '#9A3412' },
+      { bg: '#FFF7C2', text: '#854D0E' },
+      { bg: '#DCFCE7', text: '#166534' },
+      { bg: '#E0E7FF', text: '#3730A3' },
+      { bg: '#F3E8FF', text: '#6B21A8' },
+      { bg: '#E0F2FE', text: '#075985' }
+    ];
+
+    let appState = {
+      trip: { name: 'TripVault', date: '26 Dec 2026' },
+      members: []
+    };
+
+    let currentTab = 'home';
+    let memberFilter = 'ALL';
+    let editingMemberId = null;
+    let payingMemberId = null;
+    let modalTamilEnabled = true;
+    let searchTamilEnabled = false;
+    let generatedPngPages = [];
+    let confirmCallback = null;
+
+    function uid() {
+      return 'm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    const DB_NAME = 'FamilyTripManagerDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'appData';
+    const STORAGE_KEY = 'ftm_state_v2';
+    const BACKUP_LS_KEY = 'tripvault_nxttra_backup_v1';
+    let idb = null;
+    let isDirty = false;
+
+    function openDatabase() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) { resolve(null); return; }
+        try {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+    }
+
+    function normalizeLoadedState(raw) {
+      if (!raw || !Array.isArray(raw.members)) return null;
+      const cleanMembers = raw.members
+        .filter(m => m && typeof m === 'object')
+        .map((m, i) => ({
+          id: m.id || (uid() + '_' + i),
+          name: String(m.name || ''),
+          tripAmount: Math.max(0, Number(m.tripAmount) || 0),
+          amountPaid: Math.max(0, Number(m.amountPaid) || 0),
+          payments: Array.isArray(m.payments) ? m.payments : []
+        }));
+      return {
+        trip: {
+          name: 'TripVault',
+          date: (raw.trip && raw.trip.date) ? String(raw.trip.date) : '26 Dec 2026'
+        },
+        members: cleanMembers,
+        updatedAt: raw.updatedAt || 0
+      };
+    }
+
+    function readWindowNameBackup() {
+      try {
+        if (!window.name || !window.name.startsWith('TRIPVAULT_STATE:')) return null;
+        return JSON.parse(window.name.slice('TRIPVAULT_STATE:'.length));
+      } catch { return null; }
+    }
+
+    function writeWindowNameBackup(payload) {
+      try {
+        window.name = 'TRIPVAULT_STATE:' + JSON.stringify(payload);
+      } catch {}
+    }
+
+    async function loadData() {
+      idb = await openDatabase();
+      let idbState = null;
+
+      if (idb) {
+        idbState = await new Promise((resolve) => {
+          try {
+            const tx = idb.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const req = store.get('state');
+            req.onsuccess = () => resolve(normalizeLoadedState(req.result));
+            req.onerror = () => resolve(null);
+          } catch { resolve(null); }
+        });
+      }
+
+      let lsState = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(BACKUP_LS_KEY);
+        if (raw) lsState = normalizeLoadedState(JSON.parse(raw));
+      } catch {}
+
+      const winState = normalizeLoadedState(readWindowNameBackup());
+
+      const candidates = [idbState, lsState, winState].filter(Boolean);
+      candidates.sort((a, b) => {
+        if (b.members.length !== a.members.length) return b.members.length - a.members.length;
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+
+      const best = candidates[0] || null;
+      if (best) {
+        appState = { trip: best.trip, members: best.members };
+        await saveData({ silent: true });
+      } else {
+        appState.trip = { name: 'TripVault', date: '26 Dec 2026' };
+        appState.members = [];
+        await saveData({ silent: true });
+      }
+    }
+
+    async function saveData(opts = {}) {
+      const payload = {
+        trip: { name: 'TripVault', date: appState.trip?.date || '26 Dec 2026' },
+        members: JSON.parse(JSON.stringify(appState.members || [])),
+        updatedAt: Date.now()
+      };
+
+      const serialized = JSON.stringify(payload);
+      let idbOk = false;
+
+      if (idb) {
+        idbOk = await new Promise((resolve) => {
+          try {
+            const tx = idb.transaction(STORE_NAME, 'readwrite');
+            const store = tx.objectStore(STORE_NAME);
+            store.put(payload, 'state');
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+            tx.onabort = () => resolve(false);
+          } catch { resolve(false); }
+        });
+      }
+
+      let lsOk = false;
+      try {
+        localStorage.setItem(STORAGE_KEY, serialized);
+        localStorage.setItem(BACKUP_LS_KEY, serialized);
+        lsOk = true;
+      } catch {}
+
+      writeWindowNameBackup(payload);
+      isDirty = false;
+
+      const statusEl = document.getElementById('save-status');
+      if (statusEl) {
+        statusEl.textContent = (idbOk || lsOk) ? 'Saved offline' : 'Saved';
+      }
+      if (!opts.silent && !idbOk && !lsOk) {
+        showToast('Warning: Storage full or restricted');
+      }
+    }
+
+    async function flushPendingSave() {
+      if (isDirty) {
+        await saveData({ silent: true });
+      }
+    }
+
+    const TAMIL_DICT = {
+      murugan: 'முருகன்', amma: 'அம்மா', appa: 'அப்பா', karthik: 'கார்த்திக்',
+      priya: 'பிரியா', senthil: 'செந்தில்', lakshmi: 'லட்சுமி', ramesh: 'ரமேஷ்',
+      divya: 'திவ்யா', vijay: 'விஜய்', suresh: 'சுரேஷ்', kumar: 'குமார்',
+      siva: 'சிவா', shiva: 'சிவா', raj: 'ராஜ்', raja: 'ராஜா', rani: 'ராணி',
+      arun: 'அருண்', balaji: 'பாலாஜி', ganesh: 'கணேஷ்', kavin: 'கவின்',
+      deepa: 'தீபா', kavitha: 'கவிதா', meena: 'மீனா', mala: 'மாலா',
+      mani: 'மணி', mohan: 'மோகன்', muthu: 'முத்து', nathan: 'நாதன்',
+      padma: 'பத்மா', prakash: 'பிரகாஷ்', raghu: 'ரகு', ravi: 'ரவி',
+      santhosh: 'சந்தோஷ்', saravanan: 'சரவணன்', sathish: 'சதீஷ்', selvi: 'செல்வி',
+      selvam: 'செல்வம்', shankar: 'சங்கர்', sundar: 'சுந்தர்', tamil: 'தமிழ்',
+      thatha: 'தாத்தா', paati: 'பாட்டி', anna: 'அண்ணா', akka: 'அக்கா',
+      thambi: 'தம்பி', thangachi: 'தங்கச்சி', mama: 'மாமா', athai: 'அத்தை',
+      chithi: 'சித்தி', chithappa: 'சித்தப்பா', periyamma: 'பெரியம்மா', periyappa: 'பெரியப்பா',
+      baby: 'பாப்பா', papa: 'பாப்பா', kutty: 'குட்டி', vinoth: 'வினோத்',
+      vicky: 'விக்கி', hari: 'ஹரி', gopi: 'கோபி', ashok: 'அசோக்',
+      ajith: 'அஜித்', dinesh: 'தினேஷ்', deepak: 'தீபக்', gowtham: 'கௌதம்',
+      revathi: 'ரேவதி', anitha: 'அனிதா', geetha: 'கீதா', vani: 'வாணி',
+      uma: 'உமா', kalyani: 'கல்யாணி', nandhini: 'நந்தினி', pavithra: 'பவித்ரா',
+      swathi: 'ஸ்வாதி', keerthi: 'கீர்த்தி', nithya: 'நித்யா', ramya: 'ரம்யா',
+      shanthi: 'சாந்தி', kalai: 'கலை', selva: 'செல்வா', vel: 'வேல்', velu: 'வேலு'
+    };
+
+    const TAMIL_VOWELS = {
+      'aa': 'ஆ', 'ii': 'ஈ', 'uu': 'ஊ', 'ee': 'ஏ', 'ai': 'ஐ', 'oo': 'ஓ', 'au': 'ஔ',
+      'a': 'அ', 'i': 'இ', 'u': 'உ', 'e': 'எ', 'o': 'ஒ'
+    };
+
+    const TAMIL_VOWEL_SIGNS = {
+      'aa': 'ா', 'ii': 'ீ', 'uu': 'ூ', 'ee': 'ே', 'ai': 'ை', 'oo': 'ோ', 'au': 'ௌ',
+      'a': '', 'i': 'ி', 'u': 'ு', 'e': 'ெ', 'o': 'ொ'
+    };
+
+    const TAMIL_CONSONANTS = {
+      'zh': 'ழ', 'sh': 'ஷ', 'th': 'த', 'dh': 'த', 'ch': 'ச', 'kh': 'க', 'gh': 'க',
+      'ph': 'ப', 'bh': 'ப', 'ng': 'ங', 'nj': 'ஞ', 'nh': 'ண',
+      'k': 'க', 'g': 'க', 'c': 'ச', 's': 'ச', 'j': 'ஜ', 't': 'ட', 'd': 'ட',
+      'n': 'ன', 'p': 'ப', 'b': 'ப', 'm': 'ம', 'y': 'ய', 'r': 'ர', 'l': 'ல',
+      'v': 'வ', 'w': 'வ', 'z': 'ழ', 'h': 'ஹ'
+    };
+
+    function transliterateWord(word) {
+      if (!word) return '';
+      const lower = word.toLowerCase();
+      if (TAMIL_DICT[lower]) return TAMIL_DICT[lower];
+      if (/[\u0B80-\u0BFF]/.test(word)) return word;
+
+      let out = '';
+      let i = 0;
+      const s = lower;
+      while (i < s.length) {
+        const two = s.slice(i, i + 2);
+        const one = s[i];
+        let cons = null;
+        let len = 0;
+
+        if (TAMIL_CONSONANTS[two]) { cons = TAMIL_CONSONANTS[two]; len = 2; }
+        else if (TAMIL_CONSONANTS[one]) { cons = TAMIL_CONSONANTS[one]; len = 1; }
+
+        if (cons) {
+          i += len;
+          const vTwo = s.slice(i, i + 2);
+          const vOne = s[i];
+          if (vTwo && TAMIL_VOWEL_SIGNS[vTwo] !== undefined) {
+            out += cons + TAMIL_VOWEL_SIGNS[vTwo];
+            i += 2;
+          } else if (vOne && TAMIL_VOWEL_SIGNS[vOne] !== undefined) {
+            out += cons + TAMIL_VOWEL_SIGNS[vOne];
+            i += 1;
+          } else {
+            out += cons + '்';
+          }
+        } else {
+          if (TAMIL_VOWELS[two]) { out += TAMIL_VOWELS[two]; i += 2; }
+          else if (TAMIL_VOWELS[one]) { out += TAMIL_VOWELS[one]; i += 1; }
+          else { out += word[i]; i += 1; }
+        }
+      }
+      return out;
+    }
+
+    function transliterateText(text) {
+      if (!text) return '';
+      return text.split(/(\s+)/).map(part => /^[A-Za-z]+$/.test(part) ? transliterateWord(part) : part).join('');
+    }
+
+    function formatINR(num) {
+      const n = Number(num) || 0;
+      return '₹' + n.toLocaleString('en-IN');
+    }
+
+    function getMemberCalc(m) {
+      const trip = Number(m.tripAmount) || 0;
+      const paid = Number(m.amountPaid) || 0;
+      const remaining = Math.max(0, trip - paid);
+      let status = 'UNPAID';
+      if (trip === 0 && paid === 0) status = 'PAID';
+      else if (trip > 0 && paid >= trip) status = 'PAID';
+      else if (paid > 0 && remaining > 0) status = 'PARTIAL';
+      else status = 'UNPAID';
+      return { trip, paid, remaining, status };
+    }
+
+    function getStats() {
+      const active = appState.members.filter(m => m.name.trim() !== '' || m.tripAmount > 0 || m.amountPaid > 0);
+      let totalAmount = 0, collected = 0, pending = 0, paidCount = 0, partialCount = 0, unpaidCount = 0;
+
+      active.forEach(m => {
+        const c = getMemberCalc(m);
+        totalAmount += c.trip;
+        collected += c.paid;
+        pending += c.remaining;
+        if (c.status === 'PAID') paidCount++;
+        else if (c.status === 'PARTIAL') partialCount++;
+        else unpaidCount++;
+      });
+
+      const pct = totalAmount > 0 ? Math.min(100, Math.round((collected / totalAmount) * 100)) : 0;
+      return {
+        totalRows: appState.members.length,
+        activeCount: active.length,
+        totalAmount, collected, pending, pct,
+        paidCount, partialCount, unpaidCount
+      };
+    }
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function renderAll() {
+      appState.trip.name = "TripVault";
+      document.getElementById('header-trip-name').textContent = "TripVault";
+      document.getElementById('header-trip-date').querySelector('span').textContent = appState.trip.date;
+      document.getElementById('settings-summary-name').textContent = "TripVault";
+      document.getElementById('settings-summary-date').textContent = appState.trip.date;
+
+      const stats = getStats();
+      document.getElementById('dash-members').textContent = stats.activeCount;
+      document.getElementById('dash-pending-mini').textContent = `Due ${formatINR(stats.pending)}`;
+      document.getElementById('dash-total').textContent = formatINR(stats.totalAmount);
+      document.getElementById('dash-progress-mini').textContent = `${stats.pct}% collected`;
+      document.getElementById('dash-collected').textContent = formatINR(stats.collected);
+      document.getElementById('dash-pending').textContent = `${formatINR(stats.pending)} Left`;
+      document.getElementById('home-total-rows').textContent = appState.members.length;
+
+      renderHomeList();
+      renderMembersList();
+      renderCollectionTab();
+    }
+
+    function buildMemberCardHTML(m, sno, onClickFn) {
+      const c = getMemberCalc(m);
+      const col = AVATAR_COLORS[(sno - 1) % AVATAR_COLORS.length];
+      const hasPending = c.remaining > 0;
+      const dotColor = hasPending ? '#DC2626' : '#16A34A';
+      const statusText = c.status === 'PAID' ? 'PAID' : (c.status === 'PARTIAL' ? 'PARTIAL' : 'UNPAID');
+      const balColor = hasPending ? 'text-[#DC2626]' : 'text-[#16A34A]';
+
+      return `
+        <button onclick="${onClickFn}" class="member-row-card w-full p-3.5 flex items-center justify-between gap-3 text-left active:scale-[0.99] transition">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <div class="w-11 h-11 rounded-full flex items-center justify-center text-[13px] font-extrabold shrink-0 tabular-nums" style="background:${col.bg}; color:${col.text};">
+              ${sno}
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-[14px] font-bold text-[#111214] truncate font-tamil">${escapeHTML(m.name || 'Unnamed Member')}</p>
+              <div class="flex items-center gap-1.5 mt-0.5 text-[11px] text-zinc-500 tabular-nums">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${dotColor};"></span>
+                <span class="font-bold" style="color:${dotColor};">${statusText}</span>
+                <span>·</span>
+                <span class="font-semibold text-[#16A34A]">Paid ${formatINR(c.paid)}</span>
+                <span>/ ${formatINR(c.trip)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="text-[15px] font-extrabold tabular-nums ${balColor}">${formatINR(c.remaining)}</p>
+            <p class="text-[10px] font-semibold ${hasPending ? 'text-[#DC2626]' : 'text-[#16A34A]'}">${hasPending ? 'Pending' : 'Cleared'}</p>
+          </div>
+        </button>
+      `;
+    }
+
+    function renderHomeList() {
+      const tbody = document.getElementById('home-member-list');
+      if (appState.members.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-8 px-4 text-center">
+              <button type="button" onclick="openAddMemberModal()" class="w-12 h-12 rounded-full bg-[#FFF7C2] text-[#111214] flex items-center justify-center mx-auto mb-2 active:scale-95 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                </svg>
+              </button>
+              <p class="text-[13px] font-bold text-[#111214]">No members yet</p>
+              <p class="text-[11px] text-zinc-500 mt-0.5">Tap <strong>+</strong> or <strong>Add Member</strong> to start line by line.</p>
+            </td>
+          </tr>`;
+        return;
+      }
+      tbody.innerHTML = appState.members.map((m, idx) => {
+        const c = getMemberCalc(m);
+        const hasPending = c.remaining > 0;
+        const pendingColor = hasPending ? 'text-[#DC2626] font-extrabold' : 'text-[#16A34A] font-extrabold';
+        return `
+          <tr onclick="openEditMemberModal('${m.id}')" class="active:bg-[#FFF7C2]/50 cursor-pointer transition">
+            <td class="py-2.5 px-2.5 font-bold text-zinc-500">${idx + 1}</td>
+            <td class="py-2.5 px-2.5 font-bold text-[#111214] font-tamil truncate max-w-[140px]">${escapeHTML(m.name || '—')}</td>
+            <td class="py-2.5 px-2.5 text-right font-semibold text-[#16A34A]">${c.paid}</td>
+            <td class="py-2.5 px-2.5 text-right ${pendingColor}">${c.remaining}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderMembersList() {
+      const container = document.getElementById('members-full-list');
+      const qRaw = (document.getElementById('members-search').value || '').trim().toLowerCase();
+      const qTamil = searchTamilEnabled ? transliterateText(qRaw).toLowerCase() : '';
+
+      const filtered = appState.members.map((m, idx) => ({ m, sno: idx + 1 })).filter(({ m }) => {
+        const c = getMemberCalc(m);
+        if (memberFilter === 'PAID' && c.status !== 'PAID') return false;
+        if (memberFilter === 'PARTIAL' && c.status !== 'PARTIAL') return false;
+        if (memberFilter === 'UNPAID' && c.status !== 'UNPAID') return false;
+        if (qRaw) {
+          const nameL = (m.name || '').toLowerCase();
+          return nameL.includes(qRaw) || (qTamil && nameL.includes(qTamil));
+        }
+        return true;
+      });
+
+      document.getElementById('members-count-badge').textContent = `${filtered.length} members`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="member-row-card p-6 text-center text-[13px] text-zinc-400">No members added yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ m, sno }) =>
+        buildMemberCardHTML(m, sno, `openEditMemberModal('${m.id}')`)
+      ).join('');
+    }
+
+    function renderCollectionTab() {
+      const container = document.getElementById('collection-list');
+      const q = (document.getElementById('collection-search').value || '').trim().toLowerCase();
+      const qTamil = transliterateText(q).toLowerCase();
+
+      const active = appState.members.map((m, idx) => ({ m, sno: idx + 1 }))
+        .filter(({ m }) => {
+          if (!q) return true;
+          const n = (m.name || '').toLowerCase();
+          return n.includes(q) || n.includes(qTamil);
+        });
+
+      if (active.length === 0) {
+        container.innerHTML = `<div class="member-row-card p-6 text-center text-[13px] text-zinc-400">No members yet. Add a member first.</div>`;
+        return;
+      }
+
+      container.innerHTML = active.map(({ m, sno }) =>
+        buildMemberCardHTML(m, sno, `openPaymentModal('${m.id}')`)
+      ).join('');
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['home', 'members', 'collection', 'export'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        const circle = btn.querySelector('.nav-circle');
+        if (circle) {
+          circle.className = active
+            ? 'nav-circle w-11 h-11 rounded-full bg-[#111214] text-white flex items-center justify-center transition'
+            : 'nav-circle w-11 h-11 rounded-full bg-transparent text-[#A1A1AA] flex items-center justify-center transition';
+        }
+      });
+      document.getElementById('main-content').scrollTop = 0;
+    }
+
+    function setMemberFilter(filter) {
+      memberFilter = filter;
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        btn.className = `filter-pill px-3.5 py-1.5 rounded-full text-[12px] font-semibold shrink-0 ${active ? 'bg-[#111214] text-white' : 'bg-white text-zinc-600'}`;
+      });
+      renderMembersList();
+    }
+
+    function handleMembersSearch(val) {
+      document.getElementById('search-clear-btn').classList.toggle('hidden', !val);
+      const previewEl = document.getElementById('search-tamil-preview');
+      if (searchTamilEnabled && val.trim() && /^[A-Za-z\s]+$/.test(val.trim())) {
+        previewEl.textContent = 'தமிழ்: ' + transliterateText(val);
+        previewEl.classList.remove('hidden');
+      } else {
+        previewEl.classList.add('hidden');
+      }
+      renderMembersList();
+    }
+
+    function clearSearch() {
+      document.getElementById('members-search').value = '';
+      handleMembersSearch('');
+    }
+
+    function toggleSearchTamil() {
+      searchTamilEnabled = !searchTamilEnabled;
+      const btn = document.getElementById('search-tamil-toggle');
+      btn.textContent = searchTamilEnabled ? 'தமிழ்' : 'EN';
+      btn.classList.toggle('bg-blue-50', searchTamilEnabled);
+      btn.classList.toggle('text-blue-700', searchTamilEnabled);
+      btn.classList.toggle('border-blue-200', searchTamilEnabled);
+      handleMembersSearch(document.getElementById('members-search').value);
+    }
+
+    function openAddMemberModal() {
+      editingMemberId = null;
+      document.getElementById('member-modal-title').textContent = 'Add New Member';
+      document.getElementById('modal-name-input').value = '';
+      document.getElementById('modal-trip-amount').value = '';
+      document.getElementById('modal-amount-paid').value = '';
+      document.getElementById('modal-delete-btn').classList.add('hidden');
+      document.getElementById('modal-tamil-preview-wrap').classList.add('hidden');
+      updateModalLiveBalance();
+      document.getElementById('member-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('modal-name-input').focus(), 120);
+    }
+
+    function openEditMemberModal(id) {
+      const m = appState.members.find(x => x.id === id);
+      if (!m) return;
+      editingMemberId = id;
+      const sno = appState.members.indexOf(m) + 1;
+      document.getElementById('member-modal-title').textContent = `Edit Member #${sno}`;
+      document.getElementById('modal-name-input').value = m.name;
+      document.getElementById('modal-trip-amount').value = m.tripAmount || '';
+      document.getElementById('modal-amount-paid').value = m.amountPaid || '';
+      document.getElementById('modal-delete-btn').classList.remove('hidden');
+      document.getElementById('modal-tamil-preview-wrap').classList.add('hidden');
+      updateModalLiveBalance();
+      document.getElementById('member-modal').classList.remove('hidden');
+    }
+
+    function closeMemberModal() {
+      document.getElementById('member-modal').classList.add('hidden');
+    }
+
+    function toggleModalTamil() {
+      modalTamilEnabled = !modalTamilEnabled;
+      const btn = document.getElementById('modal-tamil-toggle');
+      btn.textContent = modalTamilEnabled ? 'தமிழ்: ON' : 'தமிழ்: OFF';
+      btn.className = modalTamilEnabled
+        ? 'luxury-btn px-3 py-1 rounded-lg text-[11px] font-bold text-[#FFF7C2] border border-black/10 active:scale-95 transition'
+        : 'px-3 py-1 rounded-lg text-[11px] font-bold border border-black/15 bg-white/70 text-zinc-700 active:scale-95 transition';
+      handleModalNameInput(document.getElementById('modal-name-input').value);
+    }
+
+    function handleModalNameInput(val) {
+      const wrap = document.getElementById('modal-tamil-preview-wrap');
+      if (modalTamilEnabled && val.trim() && /[A-Za-z]/.test(val)) {
+        const converted = transliterateText(val.trim());
+        document.getElementById('modal-tamil-preview').textContent = converted;
+        wrap.classList.remove('hidden');
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function applyTamilPreview() {
+      const converted = document.getElementById('modal-tamil-preview').textContent;
+      document.getElementById('modal-name-input').value = converted;
+      document.getElementById('modal-tamil-preview-wrap').classList.add('hidden');
+      showToast('Converted to Tamil');
+    }
+
+    function updateModalLiveBalance() {
+      const trip = Math.max(0, Number(document.getElementById('modal-trip-amount').value) || 0);
+      const paid = Math.max(0, Number(document.getElementById('modal-amount-paid').value) || 0);
+      const rem = Math.max(0, trip - paid);
+      const remEl = document.getElementById('modal-live-remaining');
+      const box = document.getElementById('modal-balance-box');
+      remEl.textContent = formatINR(rem);
+
+      const badge = document.getElementById('modal-live-status');
+      if (trip === 0 || paid >= trip) {
+        remEl.className = 'text-[22px] font-extrabold text-emerald-600 tabular-nums';
+        box.className = 'bg-emerald-50 rounded-2xl p-3.5 border border-emerald-200 flex items-center justify-between transition-colors';
+        badge.textContent = 'PAID';
+        badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-paid-bg text-paid-text border border-paid-border';
+      } else {
+        remEl.className = 'text-[22px] font-extrabold text-red-600 tabular-nums';
+        box.className = 'bg-red-50 rounded-2xl p-3.5 border border-red-200 flex items-center justify-between transition-colors';
+        if (paid > 0) {
+          badge.textContent = 'PARTIAL';
+          badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-partial-bg text-partial-text border border-partial-border';
+        } else {
+          badge.textContent = 'UNPAID';
+          badge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-unpaid-bg text-unpaid-text border border-unpaid-border';
+        }
+      }
+    }
+
+    function setModalFullPaid() {
+      const trip = Math.max(0, Number(document.getElementById('modal-trip-amount').value) || 0);
+      document.getElementById('modal-amount-paid').value = trip || '';
+      updateModalLiveBalance();
+    }
+
+    async function saveMemberFromModal() {
+      const name = document.getElementById('modal-name-input').value.trim();
+      const tripAmount = Math.max(0, Number(document.getElementById('modal-trip-amount').value) || 0);
+      const amountPaid = Math.max(0, Number(document.getElementById('modal-amount-paid').value) || 0);
+
+      if (!name && tripAmount === 0 && amountPaid === 0) {
+        showToast('Enter a name or amount');
+        return;
+      }
+
+      isDirty = true;
+      if (editingMemberId) {
+        const m = appState.members.find(x => x.id === editingMemberId);
+        if (m) {
+          m.name = name;
+          m.tripAmount = tripAmount;
+          if (m.amountPaid !== amountPaid) {
+            const diff = amountPaid - m.amountPaid;
+            m.amountPaid = amountPaid;
+            if (!Array.isArray(m.payments)) m.payments = [];
+            m.payments.push({ amount: diff, date: new Date().toISOString(), note: diff >= 0 ? 'Updated payment' : 'Adjustment' });
+          }
+        }
+        showToast('Member updated');
+      } else {
+        appState.members.push({
+          id: uid(),
+          name,
+          tripAmount,
+          amountPaid,
+          payments: amountPaid > 0 ? [{ amount: amountPaid, date: new Date().toISOString(), note: 'Initial payment' }] : []
+        });
+        showToast('Member added');
+      }
+
+      await saveData();
+      closeMemberModal();
+      renderAll();
+    }
+
+    function confirmDeleteCurrentMember() {
+      const m = appState.members.find(x => x.id === editingMemberId);
+      if (!m) return;
+      openConfirmModal(
+        'Delete Member?',
+        `Are you sure you want to remove "${m.name || 'this member'}"? This cannot be undone.`,
+        async () => {
+          isDirty = true;
+          appState.members = appState.members.filter(x => x.id !== editingMemberId);
+          await saveData();
+          closeMemberModal();
+          renderAll();
+          showToast('Member deleted');
+        }
+      );
+    }
+
+    function confirmClearAll() {
+      openConfirmModal(
+        'Clear All Members?',
+        'This will remove every member from the list so you can start completely fresh. Download a JSON backup first if needed.',
+        async () => {
+          isDirty = true;
+          appState.members = [];
+          await saveData();
+          renderAll();
+          showToast('All members cleared');
+        }
+      );
+    }
+
+    function openPaymentModal(id) {
+      const m = appState.members.find(x => x.id === id);
+      if (!m) return;
+      payingMemberId = id;
+      refreshPaymentModal(m);
+      document.getElementById('pay-add-amount').value = '';
+      document.getElementById('payment-modal').classList.remove('hidden');
+    }
+
+    function refreshPaymentModal(m) {
+      const c = getMemberCalc(m);
+      document.getElementById('pay-modal-name').textContent = m.name || 'Unnamed Member';
+      document.getElementById('pay-modal-summary').textContent = `Trip ${formatINR(c.trip)} · Paid ${formatINR(c.paid)} · Remaining ${formatINR(c.remaining)}`;
+      document.getElementById('pay-direct-total').value = c.paid;
+
+      const hist = document.getElementById('pay-history-list');
+      const items = (m.payments || []).slice().reverse();
+      if (items.length === 0) {
+        hist.innerHTML = `<p class="text-[12px] text-platinum-400 italic py-2">No payments recorded yet.</p>`;
+      } else {
+        hist.innerHTML = items.map(p => {
+          const d = new Date(p.date);
+          const dateStr = isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+          return `
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-platinum-50 border border-platinum-100 text-[12px]">
+              <div>
+                <span class="font-bold ${p.amount >= 0 ? 'text-emerald-600' : 'text-red-600'} tabular-nums">${p.amount >= 0 ? '+' : ''}${formatINR(p.amount)}</span>
+                <span class="text-platinum-400 ml-1.5">${escapeHTML(p.note || 'Payment')}</span>
+              </div>
+              <span class="text-[10px] text-platinum-400">${dateStr}</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function closePaymentModal() {
+      document.getElementById('payment-modal').classList.add('hidden');
+    }
+
+    function setQuickPay(amt) {
+      document.getElementById('pay-add-amount').value = amt;
+    }
+
+    function setQuickPayFull() {
+      const m = appState.members.find(x => x.id === payingMemberId);
+      if (!m) return;
+      const c = getMemberCalc(m);
+      document.getElementById('pay-add-amount').value = c.remaining;
+    }
+
+    async function recordAdditionalPayment() {
+      const m = appState.members.find(x => x.id === payingMemberId);
+      const amt = Math.max(0, Number(document.getElementById('pay-add-amount').value) || 0);
+      if (!m || amt <= 0) { showToast('Enter a valid amount'); return; }
+      m.amountPaid = (Number(m.amountPaid) || 0) + amt;
+      if (!Array.isArray(m.payments)) m.payments = [];
+      m.payments.push({ amount: amt, date: new Date().toISOString(), note: 'Added payment' });
+      await saveData();
+      document.getElementById('pay-add-amount').value = '';
+      refreshPaymentModal(m);
+      renderAll();
+      showToast(`Added ${formatINR(amt)}`);
+    }
+
+    async function updateDirectTotalPaid() {
+      const m = appState.members.find(x => x.id === payingMemberId);
+      const newTotal = Math.max(0, Number(document.getElementById('pay-direct-total').value) || 0);
+      if (!m) return;
+      const diff = newTotal - (Number(m.amountPaid) || 0);
+      m.amountPaid = newTotal;
+      if (!Array.isArray(m.payments)) m.payments = [];
+      if (diff !== 0) {
+        m.payments.push({ amount: diff, date: new Date().toISOString(), note: 'Direct edit' });
+      }
+      await saveData();
+      refreshPaymentModal(m);
+      renderAll();
+      showToast('Total paid updated');
+    }
+
+    function openTripSettings() {
+      document.getElementById('trip-name-input').value = appState.trip.name;
+      document.getElementById('trip-date-input').value = appState.trip.date;
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
+    function closeTripSettings() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    async function saveTripSettings() {
+      const date = document.getElementById('trip-date-input').value.trim();
+      appState.trip.name = "TripVault";
+      if (date) appState.trip.date = date;
+      await saveData();
+      closeTripSettings();
+      renderAll();
+      showToast('Trip date saved');
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-yes-btn').onclick = () => {
+        closeConfirmModal();
+        if (confirmCallback) confirmCallback();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    async function generatePngReport() {
+      showToast('Generating crisp PNG...');
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      const includeBlankEl = document.getElementById('export-include-blank');
+      const includeBlank = includeBlankEl ? includeBlankEl.checked : false;
+      const exportRows = appState.members
+        .map((m, idx) => ({ m, sno: idx + 1 }))
+        .filter(({ m }) => includeBlank || m.name.trim() !== '' || m.tripAmount > 0 || m.amountPaid > 0);
+
+      if (exportRows.length === 0) {
+        showToast('No members to export');
+        return;
+      }
+
+      const stats = getStats();
+      const ROWS_PER_PAGE = 25;
+      const totalPages = Math.max(1, Math.ceil(exportRows.length / ROWS_PER_PAGE));
+      generatedPngPages = [];
+
+      const W = 1080;
+      const PAD = 48;
+      const ROW_H = 54;
+
+      for (let page = 0; page < totalPages; page++) {
+        const startIdx = page * ROWS_PER_PAGE;
+        const endIdx = Math.min(exportRows.length, (page + 1) * ROWS_PER_PAGE);
+        const slice = exportRows.slice(startIdx, endIdx);
+        const headerH = page === 0 ? 340 : 140;
+        const tableHeaderH = 54;
+        const footerH = 72;
+        const H = headerH + tableHeaderH + slice.length * ROW_H + footerH + 36;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = '#0F172A';
+        ctx.fillRect(0, 0, W, page === 0 ? 156 : 112);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 42px Inter, "Noto Sans Tamil", sans-serif';
+        ctx.fillText(appState.trip.name, PAD, page === 0 ? 74 : 62);
+
+        ctx.fillStyle = '#CBD5E1';
+        ctx.font = '500 22px Inter, "Noto Sans Tamil", sans-serif';
+        ctx.fillText(`Trip Date: ${appState.trip.date}   •   Family Trip Collection Report`, PAD, page === 0 ? 116 : 94);
+
+        let y = page === 0 ? 186 : 140;
+
+        if (page === 0) {
+          const cards = [
+            { label: 'MEMBERS', value: String(stats.activeCount), bg: '#FCEAE1', border: '#F5D5C6', color: '#111214' },
+            { label: 'TOTAL EXPECTED', value: formatINR(stats.totalAmount), bg: '#FFF7C2', border: '#F0E49B', color: '#111214' },
+            { label: 'COLLECTED', value: formatINR(stats.collected), bg: '#0F1012', border: '#0F1012', color: '#A3E635' },
+            { label: 'REMAINING', value: formatINR(stats.pending), bg: '#FEF2F2', border: '#FECACA', color: '#DC2626' },
+          ];
+          const cw = (W - PAD * 2 - 36) / 4;
+          cards.forEach((c, i) => {
+            const cx = PAD + i * (cw + 12);
+            ctx.fillStyle = c.bg;
+            ctx.strokeStyle = c.border;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(cx, y, cw, 114, 18);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = i === 2 ? '#A1A1AA' : '#52525B';
+            ctx.font = 'bold 16px Inter, sans-serif';
+            ctx.fillText(c.label, cx + 18, y + 38);
+
+            ctx.fillStyle = c.color;
+            ctx.font = 'bold 30px Inter, sans-serif';
+            ctx.fillText(c.value, cx + 18, y + 84);
+          });
+          y = 336;
+        }
+
+        const tableW = W - PAD * 2;
+        ctx.fillStyle = '#F1F5F9';
+        ctx.fillRect(PAD, y, tableW, tableHeaderH);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 20px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('S.No', PAD + 14, y + 34);
+        ctx.fillText('Name', PAD + 88, y + 34);
+        ctx.textAlign = 'right';
+        ctx.fillText('Amount', PAD + 620, y + 34);
+        ctx.fillText('Paid', PAD + 760, y + 34);
+        ctx.fillText('Balance', PAD + 900, y + 34);
+        ctx.textAlign = 'center';
+        ctx.fillText('Status', PAD + 954, y + 34);
+        y += tableHeaderH;
+
+        slice.forEach(({ m, sno }, i) => {
+          const c = getMemberCalc(m);
+          if (i % 2 === 1) {
+            ctx.fillStyle = '#F8FAFC';
+            ctx.fillRect(PAD, y, tableW, ROW_H);
+          }
+
+          ctx.strokeStyle = '#E2E8F0';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(PAD, y + ROW_H);
+          ctx.lineTo(PAD + tableW, y + ROW_H);
+          ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#64748B';
+          ctx.font = '600 20px Inter, sans-serif';
+          ctx.fillText(String(sno), PAD + 18, y + 35);
+
+          ctx.fillStyle = '#0F172A';
+          ctx.font = '600 22px "Noto Sans Tamil", Inter, sans-serif';
+          const displayName = (m.name || '—').slice(0, 26);
+          ctx.fillText(displayName, PAD + 88, y + 35);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = '#334155';
+          ctx.font = '600 20px Inter, sans-serif';
+          ctx.fillText(formatINR(c.trip), PAD + 620, y + 35);
+
+          ctx.fillStyle = '#059669';
+          ctx.fillText(formatINR(c.paid), PAD + 760, y + 35);
+
+          ctx.fillStyle = c.remaining > 0 ? '#DC2626' : '#059669';
+          ctx.font = 'bold 20px Inter, sans-serif';
+          ctx.fillText(formatINR(c.remaining), PAD + 900, y + 35);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = c.status === 'PAID' ? '#059669' : c.status === 'PARTIAL' ? '#D97706' : '#DC2626';
+          ctx.font = 'bold 14px Inter, sans-serif';
+          ctx.fillText(c.status === 'PAID' ? 'PAID' : c.status === 'PARTIAL' ? 'PART' : 'DUE', PAD + 954, y + 32);
+
+          y += ROW_H;
+        });
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#64748B';
+        ctx.font = '600 18px Inter, sans-serif';
+        ctx.fillText('TripVault • by NXTTRA Creation', PAD, H - 30);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillText(`Page ${page + 1} of ${totalPages}  •  Rows ${startIdx + 1}–${endIdx} of ${exportRows.length}`, W - PAD, H - 30);
+
+        const dataUrl = canvas.toDataURL('image/png', 1.0);
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png', 1.0));
+        generatedPngPages.push({
+          dataUrl,
+          blob,
+          filename: `TripVault_Report_Page_${page + 1}_of_${totalPages}.png`
+        });
+      }
+
+      const container = document.getElementById('preview-images-container');
+      container.innerHTML = generatedPngPages.map((p, i) => `
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-semibold text-platinum-400 text-center">Page ${i + 1} of ${generatedPngPages.length}</p>
+          <img src="${p.dataUrl}" alt="Report Page ${i + 1}" class="w-full h-auto rounded-xl border border-white/15 shadow-card bg-white" />
+        </div>
+      `).join('');
+      document.getElementById('preview-page-info').textContent = `${exportRows.length} members • ${generatedPngPages.length} PNG page(s) ready`;
+      document.getElementById('preview-modal').classList.remove('hidden');
+    }
+
+    function closePreviewModal() {
+      document.getElementById('preview-modal').classList.add('hidden');
+    }
+
+    function downloadAllPngs() {
+      generatedPngPages.forEach((p, idx) => {
+        setTimeout(() => {
+          const a = document.createElement('a');
+          a.href = p.dataUrl;
+          a.download = p.filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }, idx * 250);
+      });
+      showToast('Downloading PNG image(s)...');
+    }
+
+    async function sharePngWhatsApp() {
+      if (generatedPngPages.length === 0) return;
+      try {
+        const files = generatedPngPages.map(p => new File([p.blob], p.filename, { type: 'image/png' }));
+        if (navigator.canShare && navigator.canShare({ files })) {
+          await navigator.share({
+            title: appState.trip.name,
+            text: `${appState.trip.name} (${appState.trip.date}) - Collection Report`,
+            files
+          });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      downloadAllPngs();
+      showToast('PNG saved! Attach it in WhatsApp.');
+    }
+
+    function exportPDF() {
+      const stats = getStats();
+      const rows = appState.members
+        .map((m, idx) => ({ m, sno: idx + 1 }))
+        .filter(({ m }) => m.name.trim() !== '' || m.tripAmount > 0 || m.amountPaid > 0);
+
+      document.getElementById('print-area').innerHTML = `
+        <h1 style="font-size:20px;font-weight:800;margin:0;">${escapeHTML(appState.trip.name)}</h1>
+        <p style="font-size:12px;color:#475569;margin:4px 0 14px;">Date: ${escapeHTML(appState.trip.date)} | Members: ${stats.activeCount} | Total: ${formatINR(stats.totalAmount)} | Collected: ${formatINR(stats.collected)} | Remaining: ${formatINR(stats.pending)}</p>
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <thead>
+            <tr style="background:#F1F5F9;border-bottom:2px solid #CBD5E1;">
+              <th style="padding:8px;text-align:left;">S.No</th>
+              <th style="padding:8px;text-align:left;">Name</th>
+              <th style="padding:8px;text-align:right;">Trip Amount</th>
+              <th style="padding:8px;text-align:right;">Paid</th>
+              <th style="padding:8px;text-align:right;">Balance</th>
+              <th style="padding:8px;text-align:center;">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(({ m, sno }) => {
+              const c = getMemberCalc(m);
+              return `<tr style="border-bottom:1px solid #E2E8F0;">
+                <td style="padding:7px 8px;">${sno}</td>
+                <td style="padding:7px 8px;">${escapeHTML(m.name)}</td>
+                <td style="padding:7px 8px;text-align:right;">${formatINR(c.trip)}</td>
+                <td style="padding:7px 8px;text-align:right;">${formatINR(c.paid)}</td>
+                <td style="padding:7px 8px;text-align:right;font-weight:700;color:${c.remaining > 0 ? '#DC2626' : '#059669'};">${formatINR(c.remaining)}</td>
+                <td style="padding:7px 8px;text-align:center;font-weight:700;">${c.status}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+      window.print();
+    }
+
+    function downloadJsonBackup() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `TripVault_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON Backup saved');
+    }
+
+    function restoreJsonBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.members)) {
+            showToast('Invalid backup file');
+            return;
+          }
+          appState = parsed;
+          await saveData();
+          renderAll();
+          showToast('Backup restored successfully');
+        } catch {
+          showToast('Could not read JSON file');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadData();
+      renderAll();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushPendingSave();
+      });
+      window.addEventListener('pagehide', () => {
+        flushPendingSave();
+      });
+
+      const splash = document.getElementById('splash-screen');
+      if (splash) {
+        setTimeout(() => {
+          splash.classList.add('splash-exit');
+          setTimeout(() => splash.remove(), 480);
+        }, 1650);
+      }
+    });
+  </script>
+</body>
+</html>
