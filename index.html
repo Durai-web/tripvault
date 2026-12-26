@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#EAE6DF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>TripVault — by NXTTRA Creation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #E5E7EB;
+      --bg-app: #FFFFFF;
+      --splash-a: #EAE6DF;
+      --splash-b: #F2ECDA;
+      --splash-c: #F6EBC4;
+      --peach: #FCEAE1;
+      --butter: #FFF7C2;
+      --obsidian: #111214;
+      --obsidian-soft: #1E2024;
+      --lime: #A3E635;
+      --green: #16A34A;
+      --green-bg: #DCFCE7;
+      --red: #DC2626;
+      --red-bg: #FEE2E2;
+      --orange: #EA580C;
+      --orange-bg: #FFEDD5;
+      --muted: #6B7280;
+      --border: #EEF0F3;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --shadow-soft: 0 8px 24px rgba(17, 18, 20, 0.06);
+      --shadow-btn: 0 10px 22px rgba(17, 18, 20, 0.16);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-outer);
+      font-family: 'Inter', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--obsidian);
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Splash Screen */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--splash-a) 0%, var(--splash-b) 50%, var(--splash-c) 100%);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    #splash-screen.hide {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+    .splash-logo {
+      width: 78px;
+      height: 78px;
+      border-radius: 26px;
+      background: var(--obsidian);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 36px rgba(17, 18, 20, 0.22);
+      animation: splashPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .splash-logo svg {
+      width: 38px;
+      height: 38px;
+      stroke: var(--lime);
+    }
+    .splash-title {
+      margin-top: 20px;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--obsidian);
+      animation: splashFadeUp 0.75s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .splash-badge {
+      position: absolute;
+      bottom: max(36px, env(safe-area-inset-bottom, 36px));
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(17, 18, 20, 0.08);
+      border: 1px solid rgba(17, 18, 20, 0.14);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: var(--obsidian);
+      text-transform: uppercase;
+      animation: splashFadeUp 0.8s 0.25s ease both;
+    }
+    .splash-bar {
+      width: 120px;
+      height: 3px;
+      margin-top: 16px;
+      border-radius: 99px;
+      background: rgba(17, 18, 20, 0.12);
+      overflow: hidden;
+    }
+    .splash-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--obsidian);
+      border-radius: 99px;
+      animation: loadBar 1.35s ease forwards;
+    }
+    @keyframes splashPop {
+      0% { opacity: 0; transform: scale(0.75) translateY(14px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes splashFadeUp {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes loadBar {
+      to { width: 100%; }
+    }
+
+    /* Luxury Button Shine */
+    .btn-luxury {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-luxury:active {
+      transform: scale(0.97);
+    }
+    .btn-luxury::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+      animation: shineSweep 4.2s infinite;
+      pointer-events: none;
+    }
+    @keyframes shineSweep {
+      0%, 72% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    /* Header */
+    .app-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px 10px;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+    .header-add-btn {
+      background: var(--obsidian);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+    }
+
+    /* Main Scroll Area */
+    .tab-container {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(82px + var(--safe-bottom));
+    }
+    .tab-pane {
+      display: none;
+      padding: 12px 14px 16px;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* Compact Dashboard (Members + Total Collected only) */
+    .dash-compact {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .dash-card-peach {
+      background: var(--peach);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .dash-card-dark {
+      background: var(--obsidian);
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .dash-label {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.72;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .dash-value {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+    .dash-value.lime {
+      color: var(--lime);
+    }
+
+    /* Compact Action Row */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .btn-primary-pill {
+      background: var(--obsidian);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+    }
+    .btn-secondary-pill {
+      background: #F4F5F7;
+      color: var(--obsidian);
+      border: 1px solid #E5E7EB;
+      border-radius: 999px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* Search Bar */
+    .search-wrap {
+      margin-bottom: 10px;
+    }
+    .search-input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-input {
+      width: 100%;
+      border: 1.5px solid #E5E7EB;
+      border-radius: 14px;
+      padding: 11px 38px 11px 38px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      background: #F9FAFB;
+      color: var(--obsidian);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .search-input:focus {
+      border-color: var(--obsidian);
+      background: #FFFFFF;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #E5E7EB;
+      color: var(--obsidian);
+      border: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .tamil-preview-chip {
+      display: none;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1D4ED8;
+      background: #EFF6FF;
+      border: 1px solid #DBEAFE;
+      border-radius: 999px;
+      padding: 4px 10px;
+      width: fit-content;
+    }
+    .tamil-preview-card {
+      display: none;
+      margin-top: 10px;
+      background: #FFFFFF;
+      border: 1px solid rgba(17, 18, 20, 0.08);
+      border-radius: 14px;
+      padding: 12px 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(17, 18, 20, 0.04);
+    }
+    .use-tamil-btn {
+      background: var(--obsidian);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Freeze Header Table (Excel Style) */
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #FFFFFF;
+      box-shadow: var(--shadow-soft);
+    }
+    .table-scroll {
+      max-height: calc(100dvh - 300px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table.trip-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    table.trip-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--obsidian);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 11px 8px;
+      text-align: left;
+      text-transform: uppercase;
+    }
+    table.trip-table thead th.col-sno { width: 52px; text-align: center; }
+    table.trip-table thead th.col-paid { width: 84px; text-align: right; }
+    table.trip-table thead th.col-pending { width: 88px; text-align: right; }
+
+    table.trip-table tbody tr {
+      border-bottom: 1px solid #F1F3F5;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    table.trip-table tbody tr:active {
+      background: #F9FAFB;
+    }
+    table.trip-table tbody td {
+      padding: 12px 8px;
+      font-size: 13.5px;
+      vertical-align: middle;
+    }
+    td.col-sno {
+      text-align: center;
+      font-weight: 800;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    td.col-name {
+      font-weight: 700;
+      color: var(--obsidian);
+      word-break: break-word;
+    }
+    td.col-paid {
+      text-align: right;
+      font-weight: 700;
+      color: #111827;
+      font-variant-numeric: tabular-nums;
+    }
+    td.col-pending {
+      text-align: right;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .pending-red {
+      color: var(--red);
+      background: var(--red-bg);
+      padding: 4px 8px;
+      border-radius: 999px;
+      display: inline-block;
+      min-width: 48px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .paid-green {
+      color: var(--green);
+      background: var(--green-bg);
+      padding: 4px 8px;
+      border-radius: 999px;
+      display: inline-block;
+      min-width: 48px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+    }
+    .empty-plus-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--butter);
+      border: 2px solid rgba(17, 18, 20, 0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(17, 18, 20, 0.08);
+      margin-bottom: 12px;
+      transition: transform 0.14s ease;
+    }
+    .empty-plus-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Filter Pills */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-pill {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid #E5E7EB;
+      background: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--obsidian);
+      color: #FFFFFF;
+      border-color: var(--obsidian);
+    }
+
+    /* Member Cards (Collection Tab) */
+    .member-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-soft);
+    }
+    .avatar-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+      color: var(--obsidian);
+    }
+    .badge-status {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+    .badge-paid { background: var(--green-bg); color: var(--green); }
+    .badge-partial { background: var(--orange-bg); color: var(--orange); }
+    .badge-unpaid { background: var(--red-bg); color: var(--red); }
+
+    /* Export Tab Cards */
+    .export-hero {
+      background: linear-gradient(135deg, var(--splash-a), var(--splash-c));
+      border-radius: 22px;
+      padding: 20px 18px;
+      text-align: center;
+      margin-bottom: 14px;
+      border: 1px solid rgba(17, 18, 20, 0.08);
+    }
+    .export-btn-big {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 999px;
+      border: none;
+      background: var(--obsidian);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-btn);
+      margin-top: 12px;
+    }
+    .utility-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 8px 14px calc(10px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 50;
+    }
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      color: #9CA3AF;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .nav-icon-wrap {
+      width: 40px;
+      height: 36px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .nav-item.active {
+      color: var(--obsidian);
+    }
+    .nav-item.active .nav-icon-wrap {
+      background: var(--obsidian);
+      color: #FFFFFF;
+    }
+
+    /* Bottom Sheet Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(17, 18, 20, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      border-radius: 26px 26px 0 0;
+      padding: 16px 18px calc(22px + var(--safe-bottom));
+      background: linear-gradient(155deg, var(--splash-a) 0%, var(--splash-b) 48%, var(--splash-c) 100%);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
+      animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-handle {
+      width: 42px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(17, 18, 20, 0.2);
+      margin: 0 auto 14px;
+    }
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--obsidian);
+    }
+    .sheet-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(17, 18, 20, 0.12);
+      background: rgba(255, 255, 255, 0.65);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .field-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--obsidian);
+    }
+    .tamil-toggle {
+      border: none;
+      background: var(--obsidian);
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .field-input {
+      width: 100%;
+      border: 1.5px solid rgba(17, 18, 20, 0.14);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--obsidian);
+      outline: none;
+    }
+    .field-input:focus {
+      border-color: var(--obsidian);
+      background: #FFFFFF;
+    }
+    .amount-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .full-paid-chip {
+      border: none;
+      background: var(--obsidian);
+      color: var(--lime);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .remaining-preview {
+      margin-top: 14px;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1.5px solid transparent;
+    }
+    .remaining-preview.is-paid {
+      background: rgba(220, 252, 231, 0.9);
+      border-color: #86EFAC;
+      color: #16A34A;
+    }
+    .remaining-preview.is-due {
+      background: rgba(254, 226, 226, 0.92);
+      border-color: #FCA5A5;
+      color: #DC2626;
+    }
+    .quick-pay-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .quick-pay-btn {
+      flex: 1;
+      min-width: 72px;
+      border: 1px solid rgba(17, 18, 20, 0.14);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--obsidian);
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-danger-outline {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 999px;
+      border: 1.5px solid #FCA5A5;
+      background: rgba(254, 226, 226, 0.7);
+      color: #DC2626;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      z-index: 999;
+      background: var(--obsidian);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Preview Modal */
+    #png-preview-list img {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(17, 18, 20, 0.12);
+      margin-bottom: 12px;
+      background: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Opening Splash Screen -->
+  <div id="splash-screen">
+    <div class="splash-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+        <rect x="14" y="9" width="8" height="6" rx="2"/>
+        <circle cx="17.5" cy="12" r="0.8" fill="currentColor"/>
+      </svg>
+    </div>
+    <div class="splash-title">TripVault</div>
+    <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+    <div class="splash-badge">BY NXTTRA CREATION</div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast">Saved</div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div>
+        <div class="brand-title">TripVault</div>
+        <div class="brand-sub">
+          <span class="dot-live"></span>
+          <span id="header-date">Today</span>
+          <span>• Saved offline</span>
+        </div>
+      </div>
+      <button class="header-add-btn btn-luxury" onclick="openAddMemberModal()">
+        <span style="font-size:16px; line-height:1;">+</span> Add
+      </button>
+    </header>
+
+    <!-- Scrollable Tabs -->
+    <main class="tab-container">
+
+      <!-- HOME TAB -->
+      <section id="tab-home" class="tab-pane active">
+        <div class="dash-compact">
+          <div class="dash-card-peach">
+            <div class="dash-label">Members</div>
+            <div class="dash-value" id="stat-members">0</div>
+          </div>
+          <div class="dash-card-dark">
+            <div class="dash-label" style="color:rgba(255,255,255,0.72);">Total Collected</div>
+            <div class="dash-value lime" id="stat-collected">₹0</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn-primary-pill btn-luxury" onclick="openAddMemberModal()">+ Add Member</button>
+          <button class="btn-secondary-pill btn-luxury" onclick="switchTab('export')">↓ Export Image</button>
+        </div>
+
+        <!-- Instant Search (English -> Tamil) -->
+        <div class="search-wrap">
+          <div class="search-input-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="home-search" class="search-input" type="text" placeholder="Search name (English or தமிழ்)..." oninput="renderHomeList()" />
+            <button id="home-search-clear" class="search-clear" type="button" onclick="clearHomeSearch()">×</button>
+          </div>
+          <div id="home-search-tamil" class="tamil-preview-chip"></div>
+        </div>
+
+        <!-- Freeze Header Table -->
+        <div class="table-wrap">
+          <div class="table-scroll">
+            <table class="trip-table">
+              <thead>
+                <tr>
+                  <th class="col-sno">S.NO</th>
+                  <th>NAME</th>
+                  <th class="col-paid">PAID</th>
+                  <th class="col-pending">PENDING</th>
+                </tr>
+              </thead>
+              <tbody id="home-table-body"></tbody>
+            </table>
+          </div>
+          <div id="home-empty" class="empty-state" style="display:none;">
+            <button class="empty-plus-btn" type="button" onclick="openAddMemberModal()" aria-label="Add Member">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111214" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <div style="font-size:15px; font-weight:800;">No members yet</div>
+            <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">Tap <b>+</b> to add members line by line</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MEMBERS TAB -->
+      <section id="tab-members" class="tab-pane">
+        <div class="search-wrap">
+          <div class="search-input-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="members-search" class="search-input" type="text" placeholder="Search members (English / தமிழ்)..." oninput="renderMembersList()" />
+          </div>
+        </div>
+        <div class="filter-row">
+          <button class="filter-pill active" data-filter="all" onclick="setMemberFilter('all', this)">All</button>
+          <button class="filter-pill" data-filter="paid" onclick="setMemberFilter('paid', this)">Paid</button>
+          <button class="filter-pill" data-filter="partial" onclick="setMemberFilter('partial', this)">Partial</button>
+          <button class="filter-pill" data-filter="unpaid" onclick="setMemberFilter('unpaid', this)">Unpaid</button>
+        </div>
+        <div id="members-list-container"></div>
+      </section>
+
+      <!-- COLLECTION TAB -->
+      <section id="tab-collection" class="tab-pane">
+        <div class="dash-compact" style="margin-bottom:14px;">
+          <div class="dash-card-peach">
+            <div class="dash-label">Collected</div>
+            <div class="dash-value" style="color:var(--green);" id="col-collected">₹0</div>
+          </div>
+          <div class="dash-card-peach" style="background:var(--red-bg);">
+            <div class="dash-label" style="color:var(--red);">Pending</div>
+            <div class="dash-value" style="color:var(--red);" id="col-pending">₹0</div>
+          </div>
+        </div>
+        <div style="font-size:12px; font-weight:800; color:var(--muted); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.05em;">
+          Tap any member to update payment
+        </div>
+        <div id="collection-list-container"></div>
+      </section>
+
+      <!-- EXPORT TAB -->
+      <section id="tab-export" class="tab-pane">
+        <div class="export-hero">
+          <div style="font-size:12px; font-weight:800; letter-spacing:0.14em; opacity:0.7;">TRIPVAULT REPORT</div>
+          <div style="font-size:22px; font-weight:900; margin-top:4px;">Export as PNG Image</div>
+          <div style="font-size:12.5px; color:#374151; margin-top:6px;">
+            High-resolution Tamil & English report.<br/>
+            50+ / 500+ members auto-split into pages.<br/>
+            <b style="color:var(--green);">Green = Paid (₹0)</b> • <b style="color:var(--red);">Red = Pending</b>
+          </div>
+          <button class="export-btn-big btn-luxury" onclick="generatePngReport()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            EXPORT AS IMAGE
+          </button>
+        </div>
+
+        <div class="utility-card" onclick="window.print()">
+          <div>
+            <div style="font-size:14.5px; font-weight:800;">Print / Save as PDF</div>
+            <div style="font-size:12px; color:var(--muted);">Shareable PDF collection report</div>
+          </div>
+          <span style="font-weight:800;">→</span>
+        </div>
+
+        <div class="utility-card" onclick="backupJson()">
+          <div>
+            <div style="font-size:14.5px; font-weight:800;">Backup Data (JSON)</div>
+            <div style="font-size:12px; color:var(--muted);">Save safe offline copy</div>
+          </div>
+          <span style="font-weight:800;">↓</span>
+        </div>
+
+        <label class="utility-card" style="margin-bottom:0;">
+          <div>
+            <div style="font-size:14.5px; font-weight:800;">Restore Backup (JSON)</div>
+            <div style="font-size:12px; color:var(--muted);">Load previously saved file</div>
+          </div>
+          <span style="font-weight:800;">↑</span>
+          <input type="file" accept="application/json" style="display:none;" onchange="restoreJson(event)" />
+        </label>
+
+        <div style="text-align:center; margin-top:24px; font-size:11px; font-weight:800; letter-spacing:0.14em; color:#9CA3AF;">
+          TRIPVAULT • BY NXTTRA CREATION
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+        <span class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </span>
+        Home
+      </button>
+      <button class="nav-item" data-tab="members" onclick="switchTab('members')">
+        <span class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        Members
+      </button>
+      <button class="nav-item" data-tab="collection" onclick="switchTab('collection')">
+        <span class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </span>
+        Collection
+      </button>
+      <button class="nav-item" data-tab="export" onclick="switchTab('export')">
+        <span class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </span>
+        Export
+      </button>
+    </nav>
+  </div>
+
+  <!-- Add / Edit Member Modal -->
+  <div id="member-modal" class="modal-backdrop" onclick="if(event.target===this) closeMemberModal()">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title" id="member-modal-title">Add New Member</div>
+        <button class="sheet-close" type="button" onclick="closeMemberModal()">×</button>
+      </div>
+
+      <div class="field-label-row">
+        <span class="field-label">Member Name</span>
+        <button id="modal-tamil-btn" class="tamil-toggle" type="button" onclick="toggleModalTamil()">தமிழ்: ON</button>
+      </div>
+      <input id="modal-name" class="field-input" type="text" placeholder="Type e.g. Murugan or முருகன்" oninput="onModalNameInput()" />
+      <div id="modal-tamil-preview" class="tamil-preview-card">
+        <div style="min-width:0;">
+          <div style="font-size:10px; font-weight:800; color:#6B7280; letter-spacing:0.06em;">TAMIL PREVIEW</div>
+          <div id="modal-tamil-preview-text" style="font-size:18px; font-weight:800; color:#111214; margin-top:2px; word-break:break-word;"></div>
+        </div>
+        <button type="button" class="use-tamil-btn" onclick="applyModalTamil()">Use Tamil</button>
+      </div>
+      <div class="amount-grid">
+        <div>
+          <div class="field-label-row">
+            <span class="field-label">Trip Amount (₹)</span>
+          </div>
+          <input id="modal-trip-amount" class="field-input" type="number" inputmode="numeric" min="0" value="0" oninput="updateModalPreview()" />
+          <div style="font-size:10.5px; color:#57534E; margin-top:4px;">₹0 allowed for babies</div>
+        </div>
+        <div>
+          <div class="field-label-row">
+            <span class="field-label">Amount Received (₹)</span>
+          </div>
+          <input id="modal-paid-amount" class="field-input" type="number" inputmode="numeric" min="0" value="0" oninput="updateModalPreview()" />
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-top:4px;">
+            <span style="font-size:10.5px; color:#57534E;">Advance or full</span>
+            <button class="full-paid-chip" type="button" onclick="setModalFullPaid()">Full Paid</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="modal-quick-row" class="quick-pay-row">
+        <button class="quick-pay-btn" type="button" onclick="addQuickPaid(500)">+₹500</button>
+        <button class="quick-pay-btn" type="button" onclick="addQuickPaid(1000)">+₹1,000</button>
+        <button class="quick-pay-btn" type="button" onclick="setModalFullPaid()">Clear Due</button>
+      </div>
+
+      <div id="modal-remaining-box" class="remaining-preview is-paid">
+        <div>
+          <div style="font-size:10.5px; font-weight:800; letter-spacing:0.06em;">REMAINING BALANCE</div>
+          <div id="modal-remaining-val" style="font-size:24px; font-weight:900; margin-top:2px;">₹0</div>
+        </div>
+        <span id="modal-status-badge" class="badge-status badge-paid" style="font-size:11.5px; padding:5px 12px;">PAID</span>
+      </div>
+
+      <button class="export-btn-big btn-luxury" type="button" onclick="saveMemberFromModal()">Save Member</button>
+      <button id="modal-delete-btn" class="btn-danger-outline" type="button" style="display:none;" onclick="confirmDeleteCurrentMember()">Delete Member</button>
+    </div>
+  </div>
+
+  <!-- PNG Preview Modal -->
+  <div id="png-modal" class="modal-backdrop" onclick="if(event.target===this) closePngModal()">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title" id="png-modal-title">Export Preview</div>
+        <button class="sheet-close" type="button" onclick="closePngModal()">×</button>
+      </div>
+      <div id="png-preview-list" style="max-height:52dvh; overflow-y:auto;"></div>
+      <button class="export-btn-big btn-luxury" type="button" onclick="downloadAllPngPages()">Download PNG Image(s)</button>
+      <button class="btn-secondary-pill" style="width:100%; margin-top:10px; padding:13px;" type="button" onclick="sharePngWhatsApp()">Share via WhatsApp</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & CONSTANTS
+    // =========================================================================
+    const DB_NAME = 'TripVaultDB_v1';
+    const STORE_NAME = 'appState';
+    const LS_PRIMARY = 'tripvault_data_primary_v1';
+    const LS_BACKUP = 'tripvault_data_backup_v1';
+    const AVATAR_COLORS = ['#FCEAE1', '#FFF7C2', '#DCFCE7', '#DBEAFE', '#F3E8FF', '#FFEDD5'];
+
+    let dbInstance = null;
+    let currentTab = 'home';
+    let memberFilter = 'all';
+    let editingMemberId = null;
+    let modalTamilEnabled = true;
+    let generatedPngPages = [];
+
+    let appState = {
+      tripName: 'TripVault',
+      tripDate: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      members: []
+    };
+
+    function uid() {
+      return 'm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function fmtMoney(n) {
+      const val = Math.max(0, Math.round(Number(n) || 0));
+      return '₹' + val.toLocaleString('en-IN');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // =========================================================================
+    // 2. STRONG OFFLINE PERSISTENCE (IndexedDB + dual localStorage + window.name)
+    // =========================================================================
+    function openDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = (e) => {
+          dbInstance = e.target.result;
+          resolve(dbInstance);
+        };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function saveData() {
+      appState.tripName = 'TripVault';
+      const serialized = JSON.stringify(appState);
+
+      try { localStorage.setItem(LS_PRIMARY, serialized); } catch (e) {}
+      try { localStorage.setItem(LS_BACKUP, serialized); } catch (e) {}
+      try { window.name = 'TV_DATA:' + serialized; } catch (e) {}
+
+      if (dbInstance) {
+        await new Promise((resolve) => {
+          try {
+            const tx = dbInstance.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).put(serialized, 'state');
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          } catch (e) {
+            resolve();
+          }
+        });
+      }
+    }
+
+    async function loadData() {
+      let loaded = null;
+      await openDB();
+
+      if (dbInstance) {
+        loaded = await new Promise((resolve) => {
+          try {
+            const tx = dbInstance.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).get('state');
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+
+      if (!loaded) {
+        try { loaded = localStorage.getItem(LS_PRIMARY) || localStorage.getItem(LS_BACKUP); } catch (e) {}
+      }
+      if (!loaded && window.name && window.name.startsWith('TV_DATA:')) {
+        loaded = window.name.slice(8);
+      }
+
+      if (loaded) {
+        try {
+          const parsed = typeof loaded === 'string' ? JSON.parse(loaded) : loaded;
+          if (parsed && Array.isArray(parsed.members)) {
+            appState.members = parsed.members.map(m => ({
+              id: m.id || uid(),
+              name: String(m.name || '').trim(),
+              tripAmount: Math.max(0, Number(m.tripAmount) || 0),
+              amountPaid: Math.max(0, Number(m.amountPaid) || 0),
+              updatedAt: m.updatedAt || Date.now()
+            }));
+          }
+        } catch (e) {}
+      }
+
+      appState.tripName = 'TripVault';
+      document.getElementById('header-date').textContent = appState.tripDate;
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveData();
+    });
+    window.addEventListener('pagehide', () => saveData());
+
+    // =========================================================================
+    // 3. ENGLISH -> TAMIL TRANSLITERATION
+    // =========================================================================
+    const TAMIL_DICT = {
+      murugan: 'முருகன்', sasi: 'சசி', mohan: 'மோகன்', rio: 'ரியோ',
+      karthik: 'கார்த்திக்', ramesh: 'ரமேஷ்', suresh: 'சுரேஷ்', rajesh: 'ராஜேஷ்',
+      arun: 'அருண்', kumar: 'குமார்', vijay: 'விஜய்', ajith: 'அஜித்',
+      surya: 'சூர்யா', priya: 'பிரியா', divya: 'திவ்யா', lakshmi: 'லட்சுமி',
+      meena: 'மீனா', selvi: 'செல்வி', kavitha: 'கவிதா', anitha: 'அனிதா',
+      deepa: 'தீபா', bala: 'பாலா', ravi: 'ரவி', mani: 'மணி',
+      vel: 'வேல்', siva: 'சிவா', ganesh: 'கணேஷ்', prakash: 'பிரகாஷ்',
+      dinesh: 'தினேஷ்', sanjay: 'சஞ்சய்', harish: 'ஹரீஷ்', saravanan: 'சரவணன்',
+      senthil: 'செந்தில்', velmurugan: 'வேல்முருகன்', kannan: 'கண்ணன்', nathan: 'நாதன்',
+      ram: 'ராம்', krishna: 'கிருஷ்ணா', kavin: 'கவின்', nithish: 'நித்தீஷ்'
+    };
+
+    const CONS_MAP = [
+      ['ksh', 'க்ஷ'], ['sh', 'ஷ'], ['ch', 'ச'], ['th', 'த'], ['dh', 'த'],
+      ['nh', 'ந'], ['ng', 'ங'], ['nj', 'ஞ'], ['zh', 'ழ'], ['ph', 'ப'],
+      ['bh', 'ப'], ['kh', 'க'], ['gh', 'க'], ['k', 'க'], ['g', 'க'],
+      ['c', 'ச'], ['j', 'ஜ'], ['t', 'ட'], ['d', 'ட'], ['n', 'ன'],
+      ['p', 'ப'], ['b', 'ப'], ['m', 'ம'], ['y', 'ய'], ['r', 'ர'],
+      ['l', 'ல'], ['v', 'வ'], ['w', 'வ'], ['s', 'ச'], ['h', 'ஹ'], ['z', 'ழ']
+    ];
+
+    const VOWEL_START = [
+      ['aa', 'ஆ'], ['ee', 'ஈ'], ['ii', 'ஈ'], ['oo', 'ஊ'], ['uu', 'ஊ'],
+      ['ai', 'ஐ'], ['au', 'ஔ'], ['a', 'அ'], ['e', 'எ'], ['i', 'இ'],
+      ['o', 'ஒ'], ['u', 'உ']
+    ];
+
+    const VOWEL_SIGN = [
+      ['aa', 'ா'], ['ee', 'ீ'], ['ii', 'ீ'], ['oo', 'ூ'], ['uu', 'ூ'],
+      ['ai', 'ை'], ['au', 'ௌ'], ['a', ''], ['e', 'ெ'], ['i', 'ி'],
+      ['o', 'ொ'], ['u', 'ு']
+    ];
+
+    function transliterateWord(word) {
+      const lower = word.toLowerCase();
+      if (TAMIL_DICT[lower]) return TAMIL_DICT[lower];
+      if (/[^\x00-\x7F]/.test(word)) return word;
+
+      let out = '';
+      let i = 0;
+      while (i < lower.length) {
+        let matched = false;
+        for (const [c, tam] of CONS_MAP) {
+          if (lower.startsWith(c, i)) {
+            i += c.length;
+            let vMatched = false;
+            for (const [v, sign] of VOWEL_SIGN) {
+              if (lower.startsWith(v, i)) {
+                out += tam + sign;
+                i += v.length;
+                vMatched = true;
+                break;
+              }
+            }
+            if (!vMatched) out += tam + '்';
+            matched = true;
+            break;
+          }
+        }
+        if (matched) continue;
+
+        for (const [v, tam] of VOWEL_START) {
+          if (lower.startsWith(v, i)) {
+            out += tam;
+            i += v.length;
+            matched = true;
+            break;
+          }
+        }
+        if (!matched) {
+          out += word[i];
+          i++;
+        }
+      }
+      return out;
+    }
+
+    function toTamil(text) {
+      if (!text) return '';
+      return text.split(/\s+/).map(transliterateWord).join(' ');
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & RENDERING
+    // =========================================================================
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      const pane = document.getElementById('tab-' + tab);
+      const navBtn = document.querySelector(`.nav-item[data-tab="${tab}"]`);
+      if (pane) pane.classList.add('active');
+      if (navBtn) navBtn.classList.add('active');
+      renderAll();
+    }
+
+    function getStatus(m) {
+      const rem = m.tripAmount - m.amountPaid;
+      if (rem <= 0) return 'paid';
+      if (m.amountPaid > 0) return 'partial';
+      return 'unpaid';
+    }
+
+    function renderAll() {
+      const totalMembers = appState.members.length;
+      const totalCollected = appState.members.reduce((s, m) => s + m.amountPaid, 0);
+      const totalPending = appState.members.reduce((s, m) => s + Math.max(0, m.tripAmount - m.amountPaid), 0);
+
+      document.getElementById('stat-members').textContent = totalMembers;
+      document.getElementById('stat-collected').textContent = fmtMoney(totalCollected);
+      document.getElementById('col-collected').textContent = fmtMoney(totalCollected);
+      document.getElementById('col-pending').textContent = fmtMoney(totalPending);
+
+      renderHomeList();
+      renderMembersList();
+      renderCollectionList();
+    }
+
+    function clearHomeSearch() {
+      const inp = document.getElementById('home-search');
+      if (inp) inp.value = '';
+      renderHomeList();
+    }
+
+    function renderHomeList() {
+      const tbody = document.getElementById('home-table-body');
+      const empty = document.getElementById('home-empty');
+      const searchInput = document.getElementById('home-search');
+      const clearBtn = document.getElementById('home-search-clear');
+      const previewChip = document.getElementById('home-search-tamil');
+
+      const rawQ = (searchInput ? searchInput.value : '').trim();
+      const qLower = rawQ.toLowerCase();
+      const qTamil = rawQ && /^[a-zA-Z\s]+$/.test(rawQ) ? toTamil(rawQ) : '';
+
+      if (clearBtn) clearBtn.style.display = rawQ ? 'flex' : 'none';
+      if (previewChip) {
+        if (qTamil) {
+          previewChip.textContent = 'தமிழ்: ' + qTamil;
+          previewChip.style.display = 'inline-block';
+        } else {
+          previewChip.style.display = 'none';
+        }
+      }
+
+      const indexed = appState.members.map((m, idx) => ({ m, sno: idx + 1 }));
+      const filtered = rawQ
+        ? indexed.filter(({ m }) => {
+            const nameLower = m.name.toLowerCase();
+            return nameLower.includes(qLower) || (qTamil && m.name.includes(qTamil));
+          })
+        : indexed;
+
+      if (appState.members.length === 0) {
+        tbody.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+
+      empty.style.display = 'none';
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:24px; color:var(--muted); font-weight:700;">No matching member found</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(({ m, sno }) => {
+        const pending = Math.max(0, m.tripAmount - m.amountPaid);
+        const pendingBadge = pending > 0
+          ? `<span class="pending-red">${pending.toLocaleString('en-IN')}</span>`
+          : `<span class="paid-green">0</span>`;
+        return `
+          <tr onclick="openEditMemberModal('${m.id}')">
+            <td class="col-sno">${sno}</td>
+            <td class="col-name">${escapeHtml(m.name)}</td>
+            <td class="col-paid">${m.amountPaid.toLocaleString('en-IN')}</td>
+            <td class="col-pending">${pendingBadge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setMemberFilter(filter, btn) {
+      memberFilter = filter;
+      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderMembersList();
+    }
+
+    function buildMemberCardHTML(m, sno) {
+      const rem = Math.max(0, m.tripAmount - m.amountPaid);
+      const status = getStatus(m);
+      const bg = AVATAR_COLORS[(sno - 1) % AVATAR_COLORS.length];
+      const badgeClass = status === 'paid' ? 'badge-paid' : status === 'partial' ? 'badge-partial' : 'badge-unpaid';
+      const badgeText = status.toUpperCase();
+      const remColor = rem > 0 ? 'var(--red)' : 'var(--green)';
+
+      return `
+        <div class="member-card" onclick="openEditMemberModal('${m.id}')">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <div class="avatar-circle" style="background:${bg};">${sno}</div>
+            <div style="min-width:0;">
+              <div style="font-size:14.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.name)}</div>
+              <div style="display:flex; align-items:center; gap:6px; margin-top:3px; flex-wrap:wrap;">
+                <span class="badge-status ${badgeClass}">${badgeText}</span>
+                <span style="font-size:11.5px; color:var(--muted); font-weight:600;">Paid ${fmtMoney(m.amountPaid)}</span>
+              </div>
+            </div>
+          </div>
+          <div style="text-align:right; flex-shrink:0;">
+            <div style="font-size:15px; font-weight:900; color:${remColor};">${fmtMoney(rem)}</div>
+            <div style="font-size:10px; font-weight:700; color:var(--muted);">Pending</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMembersList() {
+      const container = document.getElementById('members-list-container');
+      const rawQ = (document.getElementById('members-search').value || '').trim();
+      const qLower = rawQ.toLowerCase();
+      const qTamil = rawQ && /^[a-zA-Z\s]+$/.test(rawQ) ? toTamil(rawQ) : '';
+
+      const list = appState.members
+        .map((m, idx) => ({ m, sno: idx + 1 }))
+        .filter(({ m }) => {
+          if (memberFilter !== 'all' && getStatus(m) !== memberFilter) return false;
+          if (!rawQ) return true;
+          return m.name.toLowerCase().includes(qLower) || (qTamil && m.name.includes(qTamil));
+        });
+
+      if (list.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding:32px 16px; color:var(--muted); font-weight:700;">No members found</div>`;
+        return;
+      }
+      container.innerHTML = list.map(({ m, sno }) => buildMemberCardHTML(m, sno)).join('');
+    }
+
+    function renderCollectionList() {
+      const container = document.getElementById('collection-list-container');
+      if (appState.members.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding:32px 16px; color:var(--muted); font-weight:700;">Add members to track payments</div>`;
+        return;
+      }
+      container.innerHTML = appState.members.map((m, idx) => buildMemberCardHTML(m, idx + 1)).join('');
+    }
+
+    // =========================================================================
+    // 5. ADD / EDIT MEMBER MODAL
+    // =========================================================================
+    function openAddMemberModal() {
+      editingMemberId = null;
+      document.getElementById('member-modal-title').textContent = 'Add New Member';
+      document.getElementById('modal-name').value = '';
+      document.getElementById('modal-trip-amount').value = '';
+      document.getElementById('modal-paid-amount').value = '';
+      document.getElementById('modal-delete-btn').style.display = 'none';
+      document.getElementById('modal-tamil-preview').style.display = 'none';
+      updateModalPreview();
+      document.getElementById('member-modal').classList.add('open');
+      setTimeout(() => document.getElementById('modal-name').focus(), 180);
+    }
+
+    function openEditMemberModal(id) {
+      const m = appState.members.find(x => x.id === id);
+      if (!m) return;
+      editingMemberId = id;
+      document.getElementById('member-modal-title').textContent = 'Edit Member & Payment';
+      document.getElementById('modal-name').value = m.name;
+      document.getElementById('modal-trip-amount').value = m.tripAmount;
+      document.getElementById('modal-paid-amount').value = m.amountPaid;
+      document.getElementById('modal-delete-btn').style.display = 'block';
+      document.getElementById('modal-tamil-preview').style.display = 'none';
+      updateModalPreview();
+      document.getElementById('member-modal').classList.add('open');
+    }
+
+    function closeMemberModal() {
+      document.getElementById('member-modal').classList.remove('open');
+    }
+
+    function toggleModalTamil() {
+      modalTamilEnabled = !modalTamilEnabled;
+      document.getElementById('modal-tamil-btn').textContent = modalTamilEnabled ? 'தமிழ்: ON' : 'தமிழ்: OFF';
+      onModalNameInput();
+    }
+
+    function onModalNameInput() {
+      const val = document.getElementById('modal-name').value.trim();
+      const card = document.getElementById('modal-tamil-preview');
+      const txt = document.getElementById('modal-tamil-preview-text');
+      if (modalTamilEnabled && val && /^[a-zA-Z\s]+$/.test(val)) {
+        const converted = toTamil(val);
+        if (txt) txt.textContent = converted;
+        card.style.display = 'flex';
+      } else {
+        card.style.display = 'none';
+      }
+    }
+
+    function applyModalTamil() {
+      const txt = document.getElementById('modal-tamil-preview-text');
+      const card = document.getElementById('modal-tamil-preview');
+      if (txt && txt.textContent) {
+        document.getElementById('modal-name').value = txt.textContent;
+      }
+      if (card) card.style.display = 'none';
+    }
+
+    function setModalFullPaid() {
+      const trip = Math.max(0, Number(document.getElementById('modal-trip-amount').value) || 0);
+      document.getElementById('modal-paid-amount').value = trip;
+      updateModalPreview();
+    }
+
+    function addQuickPaid(delta) {
+      const trip = Math.max(0, Number(document.getElementById('modal-trip-amount').value) || 0);
+      const curr = Math.max(0, Number(document.getElementById('modal-paid-amount').value) || 0);
+      document.getElementById('modal-paid-amount').value = trip > 0 ? Math.min(trip, curr + delta) : curr + delta;
+      updateModalPreview();
+    }
+
+    function updateModalPreview() {
+      const trip = Math.max(0, Number(document.getElementById('modal-trip-amount').value) || 0);
+      const paid = Math.max(0, Number(document.getElementById('modal-paid-amount').value) || 0);
+      const rem = Math.max(0, trip - paid);
+
+      const box = document.getElementById('modal-remaining-box');
+      const val = document.getElementById('modal-remaining-val');
+      const badge = document.getElementById('modal-status-badge');
+
+      val.textContent = fmtMoney(rem);
+      if (rem === 0) {
+        box.className = 'remaining-preview is-paid';
+        badge.className = 'badge-status badge-paid';
+        badge.textContent = 'PAID';
+      } else if (paid > 0) {
+        box.className = 'remaining-preview is-due';
+        badge.className = 'badge-status badge-partial';
+        badge.textContent = 'PARTIAL';
+      } else {
+        box.className = 'remaining-preview is-due';
+        badge.className = 'badge-status badge-unpaid';
+        badge.textContent = 'UNPAID';
+      }
+    }
+
+    async function saveMemberFromModal() {
+      const nameRaw = document.getElementById('modal-name').value.trim();
+      if (!nameRaw) {
+        showToast('Please enter a name');
+        return;
+      }
+      const tripAmount = Math.max(0, Number(document.getElementById('modal-trip-amount').value) || 0);
+      const amountPaid = Math.max(0, Number(document.getElementById('modal-paid-amount').value) || 0);
+
+      if (editingMemberId) {
+        const idx = appState.members.findIndex(x => x.id === editingMemberId);
+        if (idx !== -1) {
+          appState.members[idx] = {
+            ...appState.members[idx],
+            name: nameRaw,
+            tripAmount,
+            amountPaid,
+            updatedAt: Date.now()
+          };
+        }
+        showToast('Member updated');
+      } else {
+        appState.members.push({
+          id: uid(),
+          name: nameRaw,
+          tripAmount,
+          amountPaid,
+          updatedAt: Date.now()
+        });
+        showToast('Member added');
+      }
+
+      await saveData();
+      closeMemberModal();
+      renderAll();
+    }
+
+    async function confirmDeleteCurrentMember() {
+      if (!editingMemberId) return;
+      const m = appState.members.find(x => x.id === editingMemberId);
+      if (!m) return;
+      if (!confirm(`Delete "${m.name}" permanently?`)) return;
+
+      appState.members = appState.members.filter(x => x.id !== editingMemberId);
+      await saveData();
+      closeMemberModal();
+      renderAll();
+      showToast('Member deleted');
+    }
+
+    // =========================================================================
+    // 6. HIGH-RES MULTI-PAGE PNG EXPORT (Tamil Font Safe + Red/Green)
+    // =========================================================================
+    async function generatePngReport() {
+      if (appState.members.length === 0) {
+        showToast('Add at least 1 member first');
+        return;
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+      }
+
+      const ROWS_PER_PAGE = 30;
+      const totalMembers = appState.members.length;
+      const totalExpected = appState.members.reduce((s, m) => s + m.tripAmount, 0);
+      const totalCollected = appState.members.reduce((s, m) => s + m.amountPaid, 0);
+      const totalPending = Math.max(0, totalExpected - totalCollected);
+      const totalPages = Math.ceil(totalMembers / ROWS_PER_PAGE);
+
+      generatedPngPages = [];
+
+      for (let p = 0; p < totalPages; p++) {
+        const startIdx = p * ROWS_PER_PAGE;
+        const slice = appState.members.slice(startIdx, startIdx + ROWS_PER_PAGE);
+
+        const W = 1240;
+        const rowH = 54;
+        const headerH = 260;
+        const tableHeadH = 54;
+        const footerH = 74;
+        const H = headerH + tableHeadH + (slice.length * rowH) + footerH;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // Background
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, H);
+
+        // Cream Header Band
+        const grad = ctx.createLinearGradient(0, 0, W, 220);
+        grad.addColorStop(0, '#EAE6DF');
+        grad.addColorStop(0.55, '#F2ECDA');
+        grad.addColorStop(1, '#F6EBC4');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, 210);
+
+        ctx.fillStyle = '#111214';
+        ctx.font = '900 44px Inter, "Noto Sans Tamil", sans-serif';
+        ctx.fillText('TripVault', 54, 72);
+
+        ctx.font = '700 20px Inter, "Noto Sans Tamil", sans-serif';
+        ctx.fillStyle = '#4B5563';
+        ctx.fillText(`${appState.tripDate}  •  Page ${p + 1} of ${totalPages}  •  Rows ${startIdx + 1}–${startIdx + slice.length} of ${totalMembers}`, 54, 110);
+
+        // Summary Pills
+        const pills = [
+          { label: 'MEMBERS', val: String(totalMembers), color: '#111214', bg: '#FFFFFF' },
+          { label: 'COLLECTED', val: fmtMoney(totalCollected), color: '#16A34A', bg: '#DCFCE7' },
+          { label: 'PENDING', val: fmtMoney(totalPending), color: totalPending > 0 ? '#DC2626' : '#16A34A', bg: totalPending > 0 ? '#FEE2E2' : '#DCFCE7' }
+        ];
+        pills.forEach((pill, i) => {
+          const px = 54 + i * 384;
+          const py = 136;
+          ctx.fillStyle = pill.bg;
+          ctx.beginPath();
+          ctx.roundRect(px, py, 360, 62, 16);
+          ctx.fill();
+          ctx.fillStyle = '#6B7280';
+          ctx.font = '800 13px Inter, sans-serif';
+          ctx.fillText(pill.label, px + 20, py + 24);
+          ctx.fillStyle = pill.color;
+          ctx.font = '900 24px Inter, sans-serif';
+          ctx.fillText(pill.val, px + 20, py + 50);
+        });
+
+        // Table Header
+        const ty = headerH;
+        ctx.fillStyle = '#111214';
+        ctx.fillRect(54, ty, W - 108, tableHeadH);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 18px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('S.NO', 110, ty + 34);
+        ctx.textAlign = 'left';
+        ctx.fillText('NAME', 180, ty + 34);
+        ctx.textAlign = 'right';
+        ctx.fillText('TRIP AMT', 760, ty + 34);
+        ctx.fillText('PAID', 950, ty + 34);
+        ctx.fillText('PENDING', 1150, ty + 34);
+
+        // Rows
+        slice.forEach((m, idx) => {
+          const ry = ty + tableHeadH + idx * rowH;
+          if (idx % 2 === 1) {
+            ctx.fillStyle = '#F9FAFB';
+            ctx.fillRect(54, ry, W - 108, rowH);
+          }
+          ctx.strokeStyle = '#EEF0F3';
+          ctx.beginPath();
+          ctx.moveTo(54, ry + rowH);
+          ctx.lineTo(W - 54, ry + rowH);
+          ctx.stroke();
+
+          const rem = Math.max(0, m.tripAmount - m.amountPaid);
+
+          ctx.fillStyle = '#6B7280';
+          ctx.font = '700 20px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(startIdx + idx + 1), 110, ry + 34);
+
+          ctx.fillStyle = '#111214';
+          ctx.font = '700 21px Inter, "Noto Sans Tamil", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(m.name.slice(0, 32), 180, ry + 34);
+
+          ctx.fillStyle = '#374151';
+          ctx.font = '600 20px Inter, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(m.tripAmount.toLocaleString('en-IN'), 760, ry + 34);
+
+          ctx.fillStyle = '#111214';
+          ctx.font = '700 20px Inter, sans-serif';
+          ctx.fillText(m.amountPaid.toLocaleString('en-IN'), 950, ry + 34);
+
+          ctx.fillStyle = rem > 0 ? '#DC2626' : '#16A34A';
+          ctx.font = '800 21px Inter, sans-serif';
+          ctx.fillText(rem.toLocaleString('en-IN'), 1150, ry + 34);
+        });
+
+        // Footer
+        ctx.fillStyle = '#9CA3AF';
+        ctx.font = '800 15px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TRIPVAULT  •  BY NXTTRA CREATION', W / 2, H - 28);
+
+        generatedPngPages.push({
+          name: `TripVault_Page_${p + 1}_of_${totalPages}.png`,
+          dataUrl: canvas.toDataURL('image/png')
+        });
+      }
+
+      const list = document.getElementById('png-preview-list');
+      list.innerHTML = generatedPngPages.map(pg => `<img src="${pg.dataUrl}" alt="${pg.name}" />`).join('');
+      document.getElementById('png-modal-title').textContent = `Preview (${generatedPngPages.length} page${generatedPngPages.length > 1 ? 's' : ''})`;
+      document.getElementById('png-modal').classList.add('open');
+    }
+
+    function closePngModal() {
+      document.getElementById('png-modal').classList.remove('open');
+    }
+
+    function downloadAllPngPages() {
+      generatedPngPages.forEach((pg, i) => {
+        setTimeout(() => {
+          const a = document.createElement('a');
+          a.href = pg.dataUrl;
+          a.download = pg.name;
+          a.click();
+        }, i * 250);
+      });
+      showToast('PNG image(s) saved');
+    }
+
+    async function sharePngWhatsApp() {
+      if (generatedPngPages.length === 0) return;
+      try {
+        const res = await fetch(generatedPngPages[0].dataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], generatedPngPages[0].name, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: 'TripVault Report', files: [file] });
+          return;
+        }
+      } catch (e) {}
+      const totalCollected = appState.members.reduce((s, m) => s + m.amountPaid, 0);
+      const totalPending = appState.members.reduce((s, m) => s + Math.max(0, m.tripAmount - m.amountPaid), 0);
+      const text = encodeURIComponent(`TripVault Summary (${appState.tripDate})\nMembers: ${appState.members.length}\nCollected: ${fmtMoney(totalCollected)}\nPending: ${fmtMoney(totalPending)}`);
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+
+    // =========================================================================
+    // 7. JSON BACKUP / RESTORE
+    // =========================================================================
+    function backupJson() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `TripVault_Backup_${Date.now()}.json`;
+      a.click();
+      showToast('Backup JSON downloaded');
+    }
+
+    function restoreJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.members)) throw new Error('Invalid');
+          appState.members = parsed.members.map(m => ({
+            id: m.id || uid(),
+            name: String(m.name || '').trim(),
+            tripAmount: Math.max(0, Number(m.tripAmount) || 0),
+            amountPaid: Math.max(0, Number(m.amountPaid) || 0),
+            updatedAt: m.updatedAt || Date.now()
+          }));
+          await saveData();
+          renderAll();
+          showToast(`Restored ${appState.members.length} members`);
+        } catch (err) {
+          showToast('Invalid backup file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 8. INIT
+    // =========================================================================
+    (async function init() {
+      await loadData();
+      renderAll();
+      setTimeout(() => {
+        const sp = document.getElementById('splash-screen');
+        if (sp) sp.classList.add('hide');
+      }, 1500);
+    })();
+  </script>
+</body>
+</html>
